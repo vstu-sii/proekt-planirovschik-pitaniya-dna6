@@ -98,7 +98,8 @@ async def handle_http_error(request: Request, exc: HTTPException) -> JSONRespons
 
 @app.exception_handler(RequestValidationError)
 async def handle_validation_error(request: Request, exc: RequestValidationError) -> JSONResponse:
-    return error_response(422, "Request validation failed", exc.errors())
+    details = [{"type": error["type"], "loc": error["loc"]} for error in exc.errors()]
+    return error_response(422, "Request validation failed", details)
 
 
 @app.get("/")

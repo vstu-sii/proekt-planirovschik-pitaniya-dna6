@@ -34,7 +34,7 @@ def generate_meal_plan(
     except httpx.HTTPError as exc:
         raise HTTPException(status_code=502, detail="AI provider error") from exc
     except RuntimeError as exc:
-        raise HTTPException(status_code=503, detail=str(exc)) from exc
+        raise HTTPException(status_code=503, detail="AI provider unavailable") from exc
 
 
 @router.get("/meal-plans/{plan_id}", response_model=MealPlanResponse)

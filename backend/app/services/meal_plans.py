@@ -31,7 +31,7 @@ from app.db.models import (
     Meal as MealModel,
 )
 from app.observability.tracing import emit_trace
-from app.services.catalog import product_facts
+from app.services.catalog import ALIASES, product_facts
 from app.services.providers import provider_from_settings
 
 
@@ -58,7 +58,7 @@ def _blocked_terms(request: MealPlanRequest) -> set[str]:
         lowered = restriction.strip().lower()
         if lowered.startswith("без "):
             blocked.add(lowered.removeprefix("без ").strip())
-    return {term for term in blocked if term}
+    return {ALIASES.get(term, term) for term in blocked if term}
 
 
 def generate_and_store(
@@ -76,6 +76,12 @@ def generate_and_store(
         target_calories_per_day=target_calories,
     )
     try:
+        # Reject untrusted pantry names before they reach the model.
+        for item in request.pantry:
+            try:
+                product_facts(item.name)
+            except ValueError as exc:
+                raise UnsafePlanError("Недопустимый продукт в запасах") from exc
         provider_result = provider_from_settings(use_cheap_model).generate(request, str(request_id))
         emit_trace(
             str(request_id),
@@ -83,7 +89,7 @@ def generate_and_store(
             provider=provider_result.provider,
             retry_count=provider_result.retry_count,
         )
-        if len(provider_result.days) != request.days:
+        if [day.day for day in provider_result.days] != list(range(1, request.days + 1)):
             raise UnsafePlanError("AI вернул неверное количество дней")
 
         blocked = _blocked_terms(request)
@@ -97,12 +103,16 @@ def generate_and_store(
         for day in provider_result.days:
             for meal in day.meals:
                 if meal.cook_time_min > request.max_cook_time_min:
-                    raise UnsafePlanError(f"Превышено время приготовления: {meal.name}")
+                    raise UnsafePlanError("Превышено время приготовления")
                 for ingredient in meal.ingredients:
-                    lowered = ingredient.name.lower()
+                    name = ingredient.name.strip().lower()
+                    lowered = ALIASES.get(name, name)
                     if any(term in lowered for term in blocked):
-                        raise UnsafePlanError(f"Обнаружен запрещённый продукт: {ingredient.name}")
-                    facts = product_facts(ingredient.name)
+                        raise UnsafePlanError("Обнаружен запрещённый продукт")
+                    try:
+                        facts = product_facts(ingredient.name)
+                    except ValueError as exc:
+                        raise UnsafePlanError("Продукт вне проверенного каталога") from exc
                     ratio = ingredient.amount_g / 100
                     nutrition["calories"] += facts.calories * ratio
                     nutrition["protein_g"] += facts.protein * ratio
