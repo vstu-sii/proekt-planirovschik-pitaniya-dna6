@@ -2,7 +2,7 @@
 
 ## CI/CD и Render
 
-`.github/workflows/ci.yml` выполняет architecture, backend, mobile и Compose smoke на PR и push в `main`. После согласованного merge в `main` переключите API и фронтенд Render на эту ветку и установите у обоих сервисов Settings → Auto-Deploy → **After CI Checks Pass**. Render запустит сборку только после успешных проверок коммита. До merge текущий API остаётся на ветке лабораторной 3. Проверка Quality с `continue-on-error` не считается пройденным качественным порогом: её базовый снимок 13/44 по-прежнему неудовлетворителен.
+`.github/workflows/ci.yml` выполняет architecture, backend, mobile и Compose smoke на PR и push в `main`. После согласованного merge в `main` переключите API и фронтенд Render на эту ветку и установите у обоих сервисов Settings → Auto-Deploy → **After CI Checks Pass**. Render запустит сборку только после успешных проверок коммита. До merge текущий API остаётся на ветке лабораторной 3. Проверка Quality сохраняет строгий порог 95% и сейчас падает на историческом снимке 13/44. Если Render ожидает успешного завершения всех CI checks, автодеплой будет заблокирован, пока команда не обновит результаты eval и не выполнит порог. Не обходите этот gate без согласования с командой Quality.
 
 Для отката найдите ID последнего исправного deploy на странице Deploys. Выполните одну команду:
 
