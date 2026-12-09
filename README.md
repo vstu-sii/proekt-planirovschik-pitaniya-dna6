@@ -1,5 +1,7 @@
 # Планировщик питания
 
+План внедрения лабораторной 4: [производственный контур](docs/lab4-operations.md).
+
 [![CI](https://github.com/vstu-sii/proekt-planirovschik-pitaniya-dna6/actions/workflows/ci.yml/badge.svg)](https://github.com/vstu-sii/proekt-planirovschik-pitaniya-dna6/actions/workflows/ci.yml)
 
 Учебный проект по дисциплине «Системы искусственного интеллекта». Приложение составляет

@@ -67,10 +67,12 @@ jobs:
       - uses: actions/checkout@v4
       - run: cp .env.example .env
       - run: docker compose -f compose.dev.yml config --quiet
+      - run: GRAFANA_ADMIN_PASSWORD=ci-only docker compose -f compose.yaml -f compose.staging.yml -f compose.observability.yml config --quiet
       - run: docker compose -f compose.dev.yml up -d --build --wait
       - name: Generate and persist a meal plan
         run: |
           curl --fail --retry 5 --retry-connrefused http://localhost:8000/health
+          curl --fail http://localhost:8000/metrics | grep meal_planner_http_requests_total
           curl --fail -X POST http://localhost:8000/api/v1/ai/meal-plans \
             -H 'Content-Type: application/json' \
             -d '{"profile":{"height_cm":178,"weight_kg":78},"goal":"поддержание веса","budget":{"amount":3500,"currency":"RUB"},"days":1,"restrictions":[],"excluded_products":["арахис"],"pantry":[],"max_cook_time_min":30}'

@@ -1,15 +1,58 @@
+import json
+import logging
+import time
 import uuid
 
 from fastapi import FastAPI, HTTPException, Request
 from fastapi.encoders import jsonable_encoder
 from fastapi.exceptions import RequestValidationError
 from fastapi.middleware.cors import CORSMiddleware
-from fastapi.responses import JSONResponse
+from fastapi.responses import JSONResponse, Response
+from prometheus_client import CONTENT_TYPE_LATEST, Counter, Histogram, generate_latest
 
 from app.api.plans import router as plans_router
 from app.core.config import settings
 
 app = FastAPI(title="Meal Planner API", version="0.3.0")
+
+logging.basicConfig(level=logging.INFO, format="%(message)s")
+logger = logging.getLogger("meal_planner.requests")
+REQUESTS = Counter(
+    "meal_planner_http_requests_total", "HTTP requests", ["method", "path", "status"]
+)
+LATENCY = Histogram("meal_planner_http_request_seconds", "HTTP request duration", ["path"])
+
+
+@app.middleware("http")
+async def observe_request(request: Request, call_next):
+    started = time.monotonic()
+    request_id = str(uuid.uuid4())
+    status = 500
+    try:
+        response = await call_next(request)
+        status = response.status_code
+        response.headers.setdefault("X-Request-ID", request_id)
+        return response
+    finally:
+        # Use the route template, never the raw URL (unbounded label cardinality).
+        route = request.scope.get("route")
+        path = getattr(route, "path", "unmatched")
+        duration = time.monotonic() - started
+        REQUESTS.labels(request.method, path, str(status)).inc()
+        LATENCY.labels(path).observe(duration)
+        logger.info(
+            json.dumps(
+                {
+                    "event": "http_request",
+                    "request_id": request_id,
+                    "method": request.method,
+                    "path": path,
+                    "status": status,
+                    "duration_seconds": round(duration, 4),
+                }
+            )
+        )
+
 
 app.add_middleware(
     CORSMiddleware,
@@ -63,3 +106,8 @@ def root() -> dict[str, str]:
 @app.get("/health")
 def health() -> dict[str, str]:
     return {"status": "ok"}
+
+
+@app.get("/metrics", include_in_schema=False)
+def metrics() -> Response:
+    return Response(generate_latest(), media_type=CONTENT_TYPE_LATEST)

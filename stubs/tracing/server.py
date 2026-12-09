@@ -36,6 +36,7 @@ class Handler(BaseHTTPRequestHandler):
         event = json.loads(self.rfile.read(length) or b"{}")
         with lock, trace_path.open("a", encoding="utf-8") as file:
             file.write(json.dumps(event, ensure_ascii=False) + "\n")
+        print(json.dumps({"event": "trace", **event}, ensure_ascii=False), flush=True)
         self.send_json(202, {"accepted": True})
 
     def log_message(self, format: str, *args: object) -> None:

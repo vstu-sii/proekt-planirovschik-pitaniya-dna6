@@ -1,0 +1,13 @@
+{
+  "title": "Meal Planner overview",
+  "uid": "meal-planner-overview",
+  "schemaVersion": 40,
+  "version": 1,
+  "time": {"from": "now-6h", "to": "now"},
+  "panels": [
+    {"id": 1, "type": "timeseries", "title": "Requests/s by status", "gridPos": {"x": 0, "y": 0, "w": 12, "h": 8}, "datasource": "Prometheus", "targets": [{"expr": "sum by (status) (rate(meal_planner_http_requests_total[5m]))", "refId": "A"}]},
+    {"id": 2, "type": "timeseries", "title": "p95 latency", "gridPos": {"x": 12, "y": 0, "w": 12, "h": 8}, "datasource": "Prometheus", "targets": [{"expr": "histogram_quantile(0.95, sum by (le) (rate(meal_planner_http_request_seconds_bucket[5m])))", "refId": "A"}]},
+    {"id": 3, "type": "timeseries", "title": "Token reservations and quota rejections", "gridPos": {"x": 0, "y": 8, "w": 12, "h": 8}, "datasource": "Prometheus", "targets": [{"expr": "increase(meal_planner_tokens_reserved_total[1h])", "refId": "A"}, {"expr": "increase(meal_planner_quota_rejections_total[1h])", "refId": "B"}]},
+    {"id": 4, "type": "logs", "title": "Service logs and traces", "gridPos": {"x": 12, "y": 8, "w": 12, "h": 8}, "datasource": "Loki", "targets": [{"expr": "{app=\"meal-planner\"}", "refId": "A"}]}
+  ]
+}

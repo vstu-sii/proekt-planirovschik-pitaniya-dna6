@@ -8,6 +8,7 @@ from sqlalchemy.orm import Session
 from app.api.schemas import MealPlanRequest, MealPlanResponse
 from app.db.session import get_db
 from app.services.meal_plans import UnsafePlanError, generate_and_store, get_stored_plan
+from app.services.quota import reserve_generation
 
 router = APIRouter(prefix="/api/v1", tags=["Meal Planning"])
 
@@ -16,6 +17,8 @@ router = APIRouter(prefix="/api/v1", tags=["Meal Planning"])
 def generate_meal_plan(
     payload: MealPlanRequest, db: Annotated[Session, Depends(get_db)]
 ) -> MealPlanResponse:
+    if not reserve_generation(db):
+        raise HTTPException(status_code=429, detail="Daily generation budget exhausted")
     try:
         return generate_and_store(db, payload)
     except UnsafePlanError as exc:

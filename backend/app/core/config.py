@@ -13,6 +13,9 @@ class Settings:
     llm_base_url: str = os.getenv("LLM_BASE_URL", "http://llm-mock:8080")
     llm_timeout_seconds: float = float(os.getenv("LLM_TIMEOUT_SECONDS", "30"))
     trace_collector_url: str = os.getenv("TRACE_COLLECTOR_URL", "")
+    daily_request_limit: int = int(os.getenv("DAILY_REQUEST_LIMIT", "20"))
+    daily_token_budget: int = int(os.getenv("DAILY_TOKEN_BUDGET", "20000"))
+    token_reservation: int = int(os.getenv("TOKEN_RESERVATION_PER_REQUEST", "2000"))
     cors_origins: tuple[str, ...] = tuple(
         origin.strip()
         for origin in os.getenv(
