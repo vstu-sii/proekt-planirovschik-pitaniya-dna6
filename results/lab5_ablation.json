@@ -1,0 +1,30 @@
+{
+  "experiment": "lab5_deterministic_component_ablation",
+  "live_llm_calls": 0,
+  "requests": 100,
+  "cache": {
+    "disabled_backend_calls": 100,
+    "enabled_backend_calls": 1,
+    "hits": 99,
+    "hit_rate": 0.99,
+    "backend_call_reduction_percent": 99.0
+  },
+  "guard": {
+    "disabled_rejections": 0,
+    "enabled_rejections": 1,
+    "fixture": "excluded allergen substring in generated ingredient",
+    "result": "guard blocks this fixture; this does not prove complete allergen safety"
+  },
+  "json_contract": {
+    "disabled_rejections": 0,
+    "enabled_rejections": 1,
+    "fixture": "warnings contains a non-string item",
+    "result": "strict local contract validator rejects malformed response"
+  },
+  "limitations": [
+    "This is deterministic component ablation, not an LLM prompt ablation.",
+    "Cache workload intentionally repeats one identical request.",
+    "Guard fixture covers only the tested string exclusion; canonical allergen mapping is still required.",
+    "No release tag or live provider credentials were available in this local run."
+  ]
+}
