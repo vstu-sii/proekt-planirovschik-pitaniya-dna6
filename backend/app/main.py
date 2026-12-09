@@ -14,6 +14,8 @@ from app.api.plans import router as plans_router
 from app.core.config import settings
 
 app = FastAPI(title="Meal Planner API", version="0.3.0")
+if settings.app_env in {"staging", "production"} and not settings.user_api_keys:
+    raise RuntimeError("USER_API_KEYS must be configured for staging and production")
 
 logging.basicConfig(level=logging.INFO, format="%(message)s")
 logger = logging.getLogger("meal_planner.requests")
@@ -68,6 +70,7 @@ app.include_router(plans_router)
 def error_response(status_code: int, message: str, details: object | None = None) -> JSONResponse:
     error_names = {
         400: "invalid_json",
+        401: "unauthorized",
         404: "not_found",
         422: "validation_error",
         429: "rate_limited",

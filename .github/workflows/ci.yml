@@ -79,3 +79,24 @@ jobs:
           curl --fail http://localhost:9411/traces
       - if: always()
         run: docker compose -f compose.dev.yml down --volumes
+
+  staging:
+    name: Staging parity smoke
+    needs: [architecture, backend, mobile]
+    runs-on: ubuntu-latest
+    env:
+      USER_API_KEYS: '{"ci":"ci-staging-key-123456789012345"}'
+    steps:
+      - uses: actions/checkout@v4
+      - run: cp .env.example .env
+      - run: docker compose -f compose.yaml -f compose.staging.yml config --quiet
+      - run: docker compose -f compose.yaml -f compose.staging.yml up -d --build --wait
+      - name: Authenticated generation on staging topology
+        run: |
+          curl --fail http://localhost:8000/health
+          curl --fail -X POST http://localhost:8000/api/v1/ai/meal-plans \
+            -H 'X-API-Key: ci-staging-key-123456789012345' \
+            -H 'Content-Type: application/json' \
+            -d '{"profile":{"height_cm":178,"weight_kg":78},"goal":"поддержание веса","budget":{"amount":3500,"currency":"RUB"},"days":1,"restrictions":[],"excluded_products":[],"pantry":[],"max_cook_time_min":30}'
+      - if: always()
+        run: docker compose -f compose.yaml -f compose.staging.yml down --volumes

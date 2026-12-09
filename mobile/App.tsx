@@ -146,12 +146,14 @@ function ProfileScreen({
   budget,
   goal,
   maxCookTime,
+  apiKey,
   error,
   setHeight,
   setWeight,
   setBudget,
   setGoal,
   setMaxCookTime,
+  setApiKey,
   next,
 }: {
   height: string
@@ -159,12 +161,14 @@ function ProfileScreen({
   budget: string
   goal: Goal
   maxCookTime: number
+  apiKey: string
   error: string
   setHeight: (value: string) => void
   setWeight: (value: string) => void
   setBudget: (value: string) => void
   setGoal: (value: Goal) => void
   setMaxCookTime: (value: number) => void
+  setApiKey: (value: string) => void
   next: () => void
 }) {
   return (
@@ -176,6 +180,17 @@ function ProfileScreen({
       />
       <View style={styles.card}>
         <Text style={styles.sectionTitle}>Основные параметры</Text>
+        <Text style={styles.label}>
+          Ключ доступа (для staging и production)
+        </Text>
+        <TextInput
+          value={apiKey}
+          onChangeText={setApiKey}
+          secureTextEntry
+          autoCapitalize="none"
+          placeholder="Выдаётся командой проекта"
+          style={styles.input}
+        />
         <View style={styles.columns}>
           <Field
             label="Рост"
@@ -442,6 +457,7 @@ export default function App() {
   const [maxCookTime, setMaxCookTime] = useState(30)
   const [pantry, setPantry] = useState<PantryKey[]>(['buckwheat', 'beans'])
   const [excluded, setExcluded] = useState<string[]>(['арахис', 'сельдерей'])
+  const [apiKey, setApiKey] = useState('')
 
   function continueToPantry() {
     const parsedHeight = Number(height)
@@ -492,7 +508,10 @@ export default function App() {
     try {
       const response = await fetch(`${apiUrl}/api/v1/ai/meal-plans`, {
         method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
+        headers: {
+          'Content-Type': 'application/json',
+          ...(apiKey ? { 'X-API-Key': apiKey } : {}),
+        },
         body: JSON.stringify({
           profile: { height_cm: Number(height), weight_kg: Number(weight) },
           goal,
@@ -532,12 +551,14 @@ export default function App() {
             budget={budget}
             goal={goal}
             maxCookTime={maxCookTime}
+            apiKey={apiKey}
             error={profileError}
             setHeight={setHeight}
             setWeight={setWeight}
             setBudget={setBudget}
             setGoal={setGoal}
             setMaxCookTime={setMaxCookTime}
+            setApiKey={setApiKey}
             next={continueToPantry}
           />
         )}

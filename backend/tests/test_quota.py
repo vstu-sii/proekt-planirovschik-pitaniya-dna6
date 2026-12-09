@@ -15,8 +15,11 @@ def test_daily_generation_limit() -> None:
                 settings.daily_request_limit,
                 settings.daily_token_budget // settings.token_reservation,
             )
-            for _ in range(allowed):
-                assert reserve_generation(db)
-            assert not reserve_generation(db)
+            reservations = [reserve_generation(db, "alice") for _ in range(allowed)]
+            assert all(item.allowed for item in reservations)
+            assert not reservations[0].use_cheap_model
+            assert reservations[-1].use_cheap_model
+            assert not reserve_generation(db, "alice").allowed
+            assert reserve_generation(db, "bob").allowed
     finally:
         engine.dispose()

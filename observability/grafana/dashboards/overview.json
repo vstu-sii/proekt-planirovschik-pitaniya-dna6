@@ -7,7 +7,8 @@
   "panels": [
     {"id": 1, "type": "timeseries", "title": "Requests/s by status", "gridPos": {"x": 0, "y": 0, "w": 12, "h": 8}, "datasource": "Prometheus", "targets": [{"expr": "sum by (status) (rate(meal_planner_http_requests_total[5m]))", "refId": "A"}]},
     {"id": 2, "type": "timeseries", "title": "p95 latency", "gridPos": {"x": 12, "y": 0, "w": 12, "h": 8}, "datasource": "Prometheus", "targets": [{"expr": "histogram_quantile(0.95, sum by (le) (rate(meal_planner_http_request_seconds_bucket[5m])))", "refId": "A"}]},
-    {"id": 3, "type": "timeseries", "title": "Token reservations and quota rejections", "gridPos": {"x": 0, "y": 8, "w": 12, "h": 8}, "datasource": "Prometheus", "targets": [{"expr": "increase(meal_planner_tokens_reserved_total[1h])", "refId": "A"}, {"expr": "increase(meal_planner_quota_rejections_total[1h])", "refId": "B"}]},
-    {"id": 4, "type": "logs", "title": "Service logs and traces", "gridPos": {"x": 12, "y": 8, "w": 12, "h": 8}, "datasource": "Loki", "targets": [{"expr": "{app=\"meal-planner\"}", "refId": "A"}]}
+    {"id": 3, "type": "timeseries", "title": "Budget and safety events", "gridPos": {"x": 0, "y": 8, "w": 12, "h": 8}, "datasource": "Prometheus", "targets": [{"expr": "increase(meal_planner_tokens_reserved_total[1h])", "refId": "A"}, {"expr": "increase(meal_planner_quota_rejections_total[1h])", "refId": "B"}, {"expr": "increase(meal_planner_validation_rejections_total[1h])", "refId": "C"}, {"expr": "increase(meal_planner_provider_fallbacks_total[1h])", "refId": "D"}]},
+    {"id": 4, "type": "logs", "title": "Service logs and traces", "gridPos": {"x": 12, "y": 8, "w": 12, "h": 8}, "datasource": "Loki", "targets": [{"expr": "{app=\"meal-planner\"}", "refId": "A"}]},
+    {"id": 5, "type": "stat", "title": "Firing alerts", "gridPos": {"x": 0, "y": 16, "w": 24, "h": 4}, "datasource": "Prometheus", "targets": [{"expr": "sum(ALERTS{alertstate=\"firing\"}) or vector(0)", "refId": "A"}]}
   ]
 }

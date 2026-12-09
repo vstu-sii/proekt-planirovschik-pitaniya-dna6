@@ -1,7 +1,9 @@
+import logging
 import uuid
 from collections import defaultdict
 from decimal import Decimal
 
+from prometheus_client import Counter
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
@@ -37,6 +39,12 @@ class UnsafePlanError(ValueError):
     pass
 
 
+VALIDATION_REJECTIONS = Counter(
+    "meal_planner_validation_rejections_total", "Plans rejected by deterministic checks"
+)
+logger = logging.getLogger(__name__)
+
+
 def _target_calories(request: MealPlanRequest) -> float:
     """Simple MVP estimate; not a medical recommendation."""
     goal = request.goal.lower()
@@ -53,7 +61,12 @@ def _blocked_terms(request: MealPlanRequest) -> set[str]:
     return {term for term in blocked if term}
 
 
-def generate_and_store(db: Session, request: MealPlanRequest) -> MealPlanResponse:
+def generate_and_store(
+    db: Session,
+    request: MealPlanRequest,
+    user_id: str = "demo",
+    use_cheap_model: bool = False,
+) -> MealPlanResponse:
     request_id = uuid.uuid4()
     target_calories = _target_calories(request)
     emit_trace(
@@ -63,7 +76,7 @@ def generate_and_store(db: Session, request: MealPlanRequest) -> MealPlanRespons
         target_calories_per_day=target_calories,
     )
     try:
-        provider_result = provider_from_settings().generate(request, str(request_id))
+        provider_result = provider_from_settings(use_cheap_model).generate(request, str(request_id))
         emit_trace(
             str(request_id),
             "provider.completed",
@@ -136,11 +149,14 @@ def generate_and_store(db: Session, request: MealPlanRequest) -> MealPlanRespons
                 retry_count=provider_result.retry_count,
             ),
         )
-        _persist(db, request, response)
+        _persist(db, request, response, user_id)
         emit_trace(str(request_id), "generation.persisted", total_cost=round(total_cost, 2))
         return response
     except Exception as exc:
         db.rollback()
+        if isinstance(exc, UnsafePlanError):
+            VALIDATION_REJECTIONS.inc()
+            logger.warning("plan_validation_rejected request_id=%s", request_id)
         emit_trace(str(request_id), "generation.failed", error_type=type(exc).__name__)
         raise
 
@@ -163,10 +179,13 @@ def _get_or_create_product(db: Session, name: str) -> Product:
     return product
 
 
-def _persist(db: Session, request: MealPlanRequest, response: MealPlanResponse) -> None:
-    user = db.scalar(select(User).where(User.email == "demo@meal-planner.local"))
+def _persist(
+    db: Session, request: MealPlanRequest, response: MealPlanResponse, user_id: str
+) -> None:
+    email = f"{user_id}@meal-planner.local"
+    user = db.scalar(select(User).where(User.email == email))
     if user is None:
-        user = User(email="demo@meal-planner.local")
+        user = User(email=email)
         db.add(user)
         db.flush()
     user.height_cm = request.profile.height_cm
@@ -234,6 +253,13 @@ def _persist(db: Session, request: MealPlanRequest, response: MealPlanResponse) 
     db.commit()
 
 
-def get_stored_plan(db: Session, plan_id: uuid.UUID) -> MealPlanResponse | None:
-    stored = db.get(MealPlanResult, plan_id)
+def get_stored_plan(
+    db: Session, plan_id: uuid.UUID, user_id: str = "demo"
+) -> MealPlanResponse | None:
+    stored = db.scalar(
+        select(MealPlanResult)
+        .join(MealPlan, MealPlanResult.plan_id == MealPlan.id)
+        .join(User, MealPlan.user_id == User.id)
+        .where(MealPlanResult.plan_id == plan_id, User.email == f"{user_id}@meal-planner.local")
+    )
     return MealPlanResponse.model_validate(stored.payload) if stored else None
