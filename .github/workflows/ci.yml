@@ -81,22 +81,69 @@ jobs:
         run: docker compose -f compose.dev.yml down --volumes
 
   staging:
-    name: Staging parity smoke
+    name: Staging load and failure probe
     needs: [architecture, backend, mobile]
     runs-on: ubuntu-latest
     env:
       USER_API_KEYS: '{"ci":"ci-staging-key-123456789012345"}'
+      LOAD_API_KEY: ci-staging-key-123456789012345
+      AI_PROVIDER: http
+      DAILY_REQUEST_LIMIT: "500"
+      DAILY_TOKEN_BUDGET: "1000000"
     steps:
       - uses: actions/checkout@v4
       - run: cp .env.example .env
       - run: docker compose -f compose.yaml -f compose.staging.yml config --quiet
       - run: docker compose -f compose.yaml -f compose.staging.yml up -d --build --wait
       - name: Authenticated generation on staging topology
+        id: smoke
         run: |
           curl --fail http://localhost:8000/health
-          curl --fail -X POST http://localhost:8000/api/v1/ai/meal-plans \
+          python3 -c 'import json; from backend.tests.load_probe import PLAN; print(json.dumps(PLAN))' > /tmp/meal-plan-request.json
+          curl --fail-with-body -X POST http://localhost:8000/api/v1/ai/meal-plans \
             -H 'X-API-Key: ci-staging-key-123456789012345' \
             -H 'Content-Type: application/json' \
-            -d '{"profile":{"height_cm":178,"weight_kg":78},"goal":"поддержание веса","budget":{"amount":3500,"currency":"RUB"},"days":1,"restrictions":[],"excluded_products":[],"pantry":[],"max_cook_time_min":30}'
+            --data-binary @/tmp/meal-plan-request.json \
+            --output /tmp/staging-plan.json
+          python3 -c 'import json; print("plan_id=" + json.load(open("/tmp/staging-plan.json"))["request_id"])' >> "$GITHUB_OUTPUT"
+      - name: Measure staging load by user scenario
+        run: |
+          mkdir -p lab5-results
+          python3 backend/tests/load_probe.py --scenario health --requests 40 --concurrency 16 | tee lab5-results/health-c16.json
+          for concurrency in 1 2 4 8 16 32; do
+            python3 backend/tests/load_probe.py --scenario plan --requests 40 --concurrency "$concurrency" --allow-generation \
+              | tee "lab5-results/plan-c${concurrency}.json"
+          done
+          python3 backend/tests/load_probe.py --scenario read --plan-id '${{ steps.smoke.outputs.plan_id }}' \
+            --requests 40 --concurrency 16 | tee lab5-results/read-c16.json
+          curl --silent --fail http://localhost:8000/metrics > lab5-results/metrics.prom
+          docker stats --no-stream --format "{{.Name}} {{.CPUPerc}} {{.MemUsage}}" > lab5-results/container-stats.txt
+          docker compose -f compose.yaml -f compose.staging.yml ps > lab5-results/compose-ps.txt
+      - name: Summarize staging capacity
+        if: always()
+        run: python3 backend/tests/summarize_load.py lab5-results --summary "$GITHUB_STEP_SUMMARY" --gate-concurrency 2
+      - name: Probe provider and database outages
+        if: success()
+        run: |
+          docker compose -f compose.yaml -f compose.staging.yml stop llm-mock
+          provider_status=$(curl --silent --output /tmp/provider-failure.json --write-out '%{http_code}' \
+            -X POST http://localhost:8000/api/v1/ai/meal-plans \
+            -H 'X-API-Key: ci-staging-key-123456789012345' -H 'Content-Type: application/json' \
+            --data-binary @/tmp/meal-plan-request.json)
+          test "$provider_status" = 502
+          printf 'provider_down_http_status=%s\n' "$provider_status" > lab5-results/failures.txt
+          docker compose -f compose.yaml -f compose.staging.yml stop db
+          database_status=$(curl --silent --output /tmp/database-failure.json --write-out '%{http_code}' \
+            -X POST http://localhost:8000/api/v1/ai/meal-plans \
+            -H 'X-API-Key: ci-staging-key-123456789012345' -H 'Content-Type: application/json' \
+            --data-binary @/tmp/meal-plan-request.json)
+          test "$database_status" = 503
+          printf 'database_down_http_status=%s\n' "$database_status" >> lab5-results/failures.txt
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: lab5-staging-probe
+          path: lab5-results/
+          if-no-files-found: warn
       - if: always()
         run: docker compose -f compose.yaml -f compose.staging.yml down --volumes
