@@ -72,8 +72,18 @@ def test_gigachat_failure_falls_back_to_cheaper_model(monkeypatch: pytest.Monkey
     models_seen: list[str] = []
 
     class FakeGigaChat:
-        def __init__(self, *, credentials: str, model: str, verify_ssl_certs: bool) -> None:
+        def __init__(
+            self,
+            *,
+            credentials: str,
+            model: str,
+            timeout: float,
+            max_retries: int,
+            verify_ssl_certs: bool,
+        ) -> None:
             self.model = model
+            assert timeout > 0
+            assert max_retries == 0
             models_seen.append(model)
 
         def chat(self, message: object) -> SimpleNamespace:

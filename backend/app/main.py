@@ -9,7 +9,8 @@ from fastapi.exceptions import RequestValidationError
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse, Response
 from prometheus_client import CONTENT_TYPE_LATEST, Counter, Histogram, generate_latest
-from sqlalchemy.exc import SQLAlchemyError
+from sqlalchemy.exc import OperationalError
+from sqlalchemy.exc import TimeoutError as SQLAlchemyTimeoutError
 
 from app.api.plans import router as plans_router
 from app.core.config import settings
@@ -103,8 +104,11 @@ async def handle_validation_error(request: Request, exc: RequestValidationError)
     return error_response(422, "Request validation failed", details)
 
 
-@app.exception_handler(SQLAlchemyError)
-async def handle_database_error(request: Request, exc: SQLAlchemyError) -> JSONResponse:
+@app.exception_handler(OperationalError)
+@app.exception_handler(SQLAlchemyTimeoutError)
+async def handle_database_error(
+    request: Request, exc: OperationalError | SQLAlchemyTimeoutError
+) -> JSONResponse:
     logger.error("database_unavailable path=%s error_type=%s", request.url.path, type(exc).__name__)
     return error_response(503, "Database temporarily unavailable")
 

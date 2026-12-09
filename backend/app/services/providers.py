@@ -124,11 +124,17 @@ class GigaChatProvider:
         primary_model = os.getenv("GIGACHAT_MODEL", "GigaChat-2-Pro")
         cheap_model = os.getenv("GIGACHAT_FALLBACK_MODEL", "GigaChat-2")
         selected_model = cheap_model if self.use_cheap_model else primary_model
-        client = GigaChat(
-            credentials=credentials,
-            model=selected_model,
-            verify_ssl_certs=os.getenv("GIGACHAT_VERIFY_SSL", "true").lower() == "true",
-        )
+
+        def make_client(model: str):
+            return GigaChat(
+                credentials=credentials,
+                model=model,
+                timeout=settings.llm_timeout_seconds,
+                max_retries=0,  # The explicit model fallback below is the sole retry.
+                verify_ssl_certs=os.getenv("GIGACHAT_VERIFY_SSL", "true").lower() == "true",
+            )
+
+        client = make_client(selected_model)
         last_error: Exception | None = None
         for attempt in range(2):
             try:
@@ -158,11 +164,7 @@ class GigaChatProvider:
                 if attempt == 0 and selected_model != cheap_model:
                     FALLBACKS.inc()
                     selected_model = cheap_model
-                    client = GigaChat(
-                        credentials=credentials,
-                        model=selected_model,
-                        verify_ssl_certs=os.getenv("GIGACHAT_VERIFY_SSL", "true").lower() == "true",
-                    )
+                    client = make_client(selected_model)
                     logger.warning(
                         "provider_fallback model=%s reason=%s",
                         cheap_model,

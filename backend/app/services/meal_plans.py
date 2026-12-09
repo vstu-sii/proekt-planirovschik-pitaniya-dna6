@@ -5,6 +5,8 @@ from decimal import Decimal
 
 from prometheus_client import Counter
 from sqlalchemy import select
+from sqlalchemy.dialects.postgresql import insert as postgresql_insert
+from sqlalchemy.dialects.sqlite import insert as sqlite_insert
 from sqlalchemy.orm import Session
 
 from app.api.schemas import (
@@ -173,31 +175,39 @@ def generate_and_store(
 
 def _get_or_create_product(db: Session, name: str) -> Product:
     facts = product_facts(name)
+    values = {
+        "id": uuid.uuid4(),
+        "name": facts.name,
+        "price_per_kg": Decimal(str(facts.price_per_kg)),
+        "calories_per_100g": Decimal(str(facts.calories)),
+        "protein_per_100g": Decimal(str(facts.protein)),
+        "fat_per_100g": Decimal(str(facts.fat)),
+        "carbs_per_100g": Decimal(str(facts.carbs)),
+    }
+    _insert_once(db, Product, values, "name")
     product = db.scalar(select(Product).where(Product.name == facts.name))
-    if product:
-        return product
-    product = Product(
-        name=facts.name,
-        price_per_kg=Decimal(str(facts.price_per_kg)),
-        calories_per_100g=Decimal(str(facts.calories)),
-        protein_per_100g=Decimal(str(facts.protein)),
-        fat_per_100g=Decimal(str(facts.fat)),
-        carbs_per_100g=Decimal(str(facts.carbs)),
-    )
-    db.add(product)
-    db.flush()
+    assert product is not None
     return product
+
+
+def _insert_once(db: Session, model: type[User] | type[Product], values: dict, key: str) -> None:
+    dialect = db.get_bind().dialect.name
+    if dialect == "postgresql":
+        statement = postgresql_insert(model)
+    elif dialect == "sqlite":
+        statement = sqlite_insert(model)
+    else:
+        raise RuntimeError(f"Unsupported database dialect: {dialect}")
+    db.execute(statement.values(**values).on_conflict_do_nothing(index_elements=[key]))
 
 
 def _persist(
     db: Session, request: MealPlanRequest, response: MealPlanResponse, user_id: str
 ) -> None:
     email = f"{user_id}@meal-planner.local"
+    _insert_once(db, User, {"id": uuid.uuid4(), "email": email}, "email")
     user = db.scalar(select(User).where(User.email == email))
-    if user is None:
-        user = User(email=email)
-        db.add(user)
-        db.flush()
+    assert user is not None
     user.height_cm = request.profile.height_cm
     user.weight_kg = Decimal(str(request.profile.weight_kg))
 

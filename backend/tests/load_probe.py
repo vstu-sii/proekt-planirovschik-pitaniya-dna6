@@ -5,6 +5,7 @@ import json
 import os
 import statistics
 import time
+import uuid
 from collections import Counter
 from concurrent.futures import ThreadPoolExecutor
 from urllib.error import HTTPError, URLError
@@ -22,9 +23,15 @@ PLAN = {
 }
 
 
-def call(base_url: str, scenario: str, api_key: str, timeout: float) -> tuple[int, float]:
-    path = "/health" if scenario == "health" else "/api/v1/ai/meal-plans"
-    body = None if scenario == "health" else json.dumps(PLAN).encode()
+def call(
+    base_url: str, scenario: str, api_key: str, timeout: float, plan_id: str
+) -> tuple[int, float]:
+    if scenario == "health":
+        path, body = "/health", None
+    elif scenario == "read":
+        path, body = f"/api/v1/meal-plans/{plan_id}", None
+    else:
+        path, body = "/api/v1/ai/meal-plans", json.dumps(PLAN).encode()
     headers = {"Content-Type": "application/json"}
     if api_key:
         headers["X-API-Key"] = api_key
@@ -44,7 +51,8 @@ def call(base_url: str, scenario: str, api_key: str, timeout: float) -> tuple[in
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--url", default="http://localhost:8000")
-    parser.add_argument("--scenario", choices=["health", "plan"], default="health")
+    parser.add_argument("--scenario", choices=["health", "plan", "read"], default="health")
+    parser.add_argument("--plan-id", default="", help="UUID of an existing plan for read scenario")
     parser.add_argument("--concurrency", type=int, default=2)
     parser.add_argument("--requests", type=int, default=10)
     parser.add_argument("--timeout", type=float, default=35)
@@ -54,12 +62,17 @@ def main() -> None:
         parser.error("concurrency must be 1..32 and requests 1..100")
     if args.scenario == "plan" and not args.allow_generation:
         parser.error("plan traffic requires --allow-generation")
+    if args.scenario == "read":
+        try:
+            args.plan_id = str(uuid.UUID(args.plan_id))
+        except ValueError:
+            parser.error("read scenario requires a valid --plan-id UUID")
     started = time.monotonic()
     api_key = os.getenv("LOAD_API_KEY", "")
     with ThreadPoolExecutor(max_workers=args.concurrency) as pool:
         samples = list(
             pool.map(
-                lambda _: call(args.url, args.scenario, api_key, args.timeout),
+                lambda _: call(args.url, args.scenario, api_key, args.timeout, args.plan_id),
                 range(args.requests),
             )
         )
