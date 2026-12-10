@@ -99,9 +99,7 @@ def demo_days(
             raise RuntimeError("No safe demo recipe matches the exclusions")
         name, cook_time, ingredients = max(
             candidates,
-            key=lambda recipe: sum(
-                ingredient.lower() in preferred for ingredient, _ in recipe[2]
-            ),
+            key=lambda recipe: sum(ingredient.lower() in preferred for ingredient, _ in recipe[2]),
         )
         meals.append(
             {
