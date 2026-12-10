@@ -10,7 +10,7 @@ from prometheus_client import Counter
 
 from app.api.schemas import DayPlan, MealPlanRequest
 from app.core.config import settings
-from app.services.catalog import CATALOG
+from app.services.catalog import ALIASES, CATALOG
 
 logger = logging.getLogger(__name__)
 FALLBACKS = Counter("meal_planner_provider_fallbacks_total", "Fallbacks to cheaper AI model")
@@ -27,44 +27,93 @@ class MealPlanProvider(Protocol):
     def generate(self, request: MealPlanRequest, request_id: str) -> ProviderResult: ...
 
 
-def demo_days(count: int, max_cook_time_min: int = 240) -> list[dict[str, Any]]:
-    templates = [
-        {
-            "name": "Овсянка с яблоком",
-            "meal_type": "breakfast",
-            "cook_time_min": 10,
-            "ingredients": [
-                {"name": "Овсяные хлопья", "amount_g": 70},
-                {"name": "Яблоко", "amount_g": 150},
-                {"name": "Молоко", "amount_g": 150},
-            ],
-        },
-        {
-            "name": "Гречка с курицей",
-            "meal_type": "lunch",
-            "cook_time_min": 25,
-            "ingredients": [
-                {"name": "Гречка", "amount_g": 90},
-                {"name": "Куриная грудка", "amount_g": 160},
-                {"name": "Морковь", "amount_g": 80},
-            ],
-        },
-        {
-            "name": "Тёплый салат с фасолью",
-            "meal_type": "dinner",
-            "cook_time_min": 20,
-            "ingredients": [
-                {"name": "Фасоль консервированная", "amount_g": 180},
-                {"name": "Помидор", "amount_g": 150},
-                {"name": "Яйцо", "amount_g": 60},
-            ],
-        },
-    ]
-    adapted = [
-        {**meal, "cook_time_min": min(meal["cook_time_min"], max_cook_time_min)}
-        for meal in templates
-    ]
-    return [{"day": day, "meals": adapted} for day in range(1, count + 1)]
+DEMO_RECIPES: dict[str, list[tuple[str, int, list[tuple[str, int]]]]] = {
+    "breakfast": [
+        (
+            "Овсянка с яблоком",
+            10,
+            [("Овсяные хлопья", 70), ("Яблоко", 150), ("Молоко", 150)],
+        ),
+        ("Рисовая каша с яблоком", 20, [("Рис", 70), ("Яблоко", 150)]),
+        ("Яйцо с помидором", 10, [("Яйцо", 100), ("Помидор", 150)]),
+        ("Мюсли с яблоком", 10, [("Овсяные хлопья", 70), ("Яблоко", 150)]),
+    ],
+    "lunch": [
+        (
+            "Гречка с курицей",
+            25,
+            [("Гречка", 90), ("Куриная грудка", 160), ("Морковь", 80)],
+        ),
+        (
+            "Рис с фасолью",
+            25,
+            [("Рис", 90), ("Фасоль консервированная", 180), ("Морковь", 80)],
+        ),
+        (
+            "Гречка с фасолью",
+            25,
+            [("Гречка", 90), ("Фасоль консервированная", 180), ("Помидор", 150)],
+        ),
+        (
+            "Салат с фасолью",
+            10,
+            [("Фасоль консервированная", 180), ("Помидор", 150)],
+        ),
+    ],
+    "dinner": [
+        (
+            "Тёплый салат с фасолью",
+            20,
+            [("Фасоль консервированная", 180), ("Помидор", 150), ("Яйцо", 60)],
+        ),
+        ("Курица с рисом", 25, [("Куриная грудка", 160), ("Рис", 90), ("Морковь", 80)]),
+        ("Гречка с помидором", 20, [("Гречка", 90), ("Помидор", 150)]),
+        ("Яйцо с фасолью", 10, [("Яйцо", 100), ("Фасоль консервированная", 180)]),
+        ("Салат из овощей", 10, [("Помидор", 150), ("Морковь", 100)]),
+    ],
+}
+
+
+def demo_days(
+    count: int,
+    max_cook_time_min: int = 240,
+    excluded_products: list[str] | None = None,
+    preferred_products: list[str] | None = None,
+) -> list[dict[str, Any]]:
+    blocked = {ALIASES.get(item.lower(), item.lower()) for item in (excluded_products or [])}
+    preferred = {ALIASES.get(item.lower(), item.lower()) for item in (preferred_products or [])}
+    meals = []
+    for meal_type, recipes in DEMO_RECIPES.items():
+        candidates = [
+            recipe
+            for recipe in recipes
+            if recipe[1] <= max_cook_time_min
+            and not any(
+                term in ingredient.lower()
+                for ingredient, _ in recipe[2]
+                for term in blocked
+                if term
+            )
+        ]
+        if not candidates:
+            raise RuntimeError("No safe demo recipe matches the exclusions")
+        name, cook_time, ingredients = max(
+            candidates,
+            key=lambda recipe: sum(
+                ingredient.lower() in preferred for ingredient, _ in recipe[2]
+            ),
+        )
+        meals.append(
+            {
+                "name": name,
+                "meal_type": meal_type,
+                "cook_time_min": cook_time,
+                "ingredients": [
+                    {"name": ingredient, "amount_g": amount} for ingredient, amount in ingredients
+                ],
+            }
+        )
+    return [{"day": day, "meals": meals} for day in range(1, count + 1)]
 
 
 class DemoProvider:
@@ -72,7 +121,12 @@ class DemoProvider:
         return ProviderResult(
             days=[
                 DayPlan.model_validate(day)
-                for day in demo_days(request.days, request.max_cook_time_min)
+                for day in demo_days(
+                    request.days,
+                    request.max_cook_time_min,
+                    request.excluded_products,
+                    request.preferred_products,
+                )
             ],
             retry_count=0,
             provider="demo",
