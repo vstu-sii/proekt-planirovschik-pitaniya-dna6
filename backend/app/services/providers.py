@@ -10,7 +10,7 @@ from prometheus_client import Counter
 
 from app.api.schemas import DayPlan, MealPlanRequest
 from app.core.config import settings
-from app.services.catalog import ALIASES, CATALOG
+from app.services.catalog import ALIASES, CATALOG, product_facts
 
 logger = logging.getLogger(__name__)
 FALLBACKS = Counter("meal_planner_provider_fallbacks_total", "Fallbacks to cheaper AI model")
@@ -169,6 +169,8 @@ class GigaChatProvider:
             '{"days":[{"day":1,"meals":[{"name":"...","meal_type":"breakfast|lunch|dinner|snack",'
             '"ingredients":[{"name":"...","amount_g":100}],"cook_time_min":20}]}]}. '
             f"Разрешённые продукты: {', '.join(item.name for item in CATALOG.values())}. "
+            "В ingredients используй только точные названия из этого списка; "
+            "не добавляй соль, воду, масло, специи или другие ингредиенты вне списка. "
             "Не выдумывай стоимость и КБЖУ: сервер рассчитает их сам. "
             f"Пожелания по продуктам: {', '.join(request.preferred_products) or 'нет'}. "
             "По возможности включи их, если это не нарушает запреты и бюджет. "
@@ -210,8 +212,13 @@ class GigaChatProvider:
                 text = response.choices[0].message.content.strip()
                 match = re.search(r"\{.*\}", text, flags=re.S)
                 payload = json.loads(match.group(0) if match else text)
+                days = [DayPlan.model_validate(day) for day in payload["days"]]
+                for day in days:
+                    for meal in day.meals:
+                        for ingredient in meal.ingredients:
+                            product_facts(ingredient.name)
                 return ProviderResult(
-                    days=[DayPlan.model_validate(day) for day in payload["days"]],
+                    days=days,
                     retry_count=attempt,
                     provider=f"gigachat:{selected_model}",
                 )

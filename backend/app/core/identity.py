@@ -3,13 +3,24 @@
 import hmac
 import json
 import re
+from typing import Annotated
 
-from fastapi import Header, HTTPException
+from fastapi import Depends, Header, HTTPException
+from sqlalchemy.orm import Session
 
+from app.api.auth import account_from_bearer
 from app.core.config import settings
+from app.db.session import get_db
 
 
-def current_user(x_api_key: str | None = Header(default=None)) -> str:
+def current_user(
+    db: Annotated[Session, Depends(get_db)],
+    x_api_key: str | None = Header(default=None),
+    authorization: str | None = Header(default=None),
+) -> str:
+    if authorization is not None:
+        account = account_from_bearer(db, authorization)
+        return f"account_{account.id.hex}"
     if not settings.user_api_keys and settings.app_env == "development":
         return "demo"
     try:

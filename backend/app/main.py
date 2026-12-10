@@ -12,6 +12,7 @@ from prometheus_client import CONTENT_TYPE_LATEST, Counter, Histogram, generate_
 from sqlalchemy.exc import OperationalError
 from sqlalchemy.exc import TimeoutError as SQLAlchemyTimeoutError
 
+from app.api.auth import router as auth_router
 from app.api.plans import router as plans_router
 from app.core.config import settings
 
@@ -67,12 +68,14 @@ app.add_middleware(
 )
 
 app.include_router(plans_router)
+app.include_router(auth_router)
 
 
 def error_response(status_code: int, message: str, details: object | None = None) -> JSONResponse:
     error_names = {
         400: "invalid_json",
         401: "unauthorized",
+        409: "conflict",
         404: "not_found",
         422: "validation_error",
         429: "rate_limited",

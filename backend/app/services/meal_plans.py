@@ -288,3 +288,15 @@ def get_stored_plan(
         .where(MealPlanResult.plan_id == plan_id, User.email == f"{user_id}@meal-planner.local")
     )
     return MealPlanResponse.model_validate(stored.payload) if stored else None
+
+
+def get_recent_plans(db: Session, user_id: str) -> list[MealPlanResponse]:
+    stored = db.scalars(
+        select(MealPlanResult)
+        .join(MealPlan, MealPlanResult.plan_id == MealPlan.id)
+        .join(User, MealPlan.user_id == User.id)
+        .where(User.email == f"{user_id}@meal-planner.local")
+        .order_by(MealPlan.created_at.desc(), MealPlan.id.desc())
+        .limit(20)
+    ).all()
+    return [MealPlanResponse.model_validate(item.payload) for item in stored]

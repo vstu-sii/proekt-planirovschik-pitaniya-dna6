@@ -11,9 +11,11 @@ import {
   View,
 } from 'react-native'
 
-type Screen = 'profile' | 'pantry' | 'loading' | 'plan' | 'shopping' | 'error'
+type Screen =
+  'auth' | 'profile' | 'pantry' | 'loading' | 'plan' | 'shopping' | 'error'
 type NavigationScreen = 'profile' | 'pantry' | 'plan'
 type Goal = 'снижение веса' | 'поддержание веса' | 'набор веса'
+type AuthSession = { access_token: string; email: string }
 
 type ApiMeal = {
   name: string
@@ -46,12 +48,95 @@ const screens: NavigationScreen[] = ['profile', 'pantry', 'plan']
 const apiUrl = process.env.EXPO_PUBLIC_API_URL ?? 'http://localhost:8000'
 const extraExclusions = ['арахис', 'сельдерей', 'рыба', 'соя', 'кунжут']
 
-function initialScreen(): NavigationScreen {
-  if (typeof window === 'undefined') return 'profile'
+function initialScreen(): Screen {
+  if (typeof window === 'undefined') return 'auth'
   const requested = new URLSearchParams(window.location.search).get('screen')
-  return screens.includes(requested as NavigationScreen)
-    ? (requested as NavigationScreen)
-    : 'profile'
+  if (screens.includes(requested as NavigationScreen))
+    return requested as NavigationScreen
+  return readSession() ? 'profile' : 'auth'
+}
+
+function readSession(): AuthSession | null {
+  if (typeof window === 'undefined') return null
+  try {
+    const raw = window.localStorage.getItem('meal-planner-session')
+    if (!raw) return null
+    const parsed: unknown = JSON.parse(raw)
+    if (
+      parsed &&
+      typeof parsed === 'object' &&
+      'access_token' in parsed &&
+      'email' in parsed &&
+      typeof parsed.access_token === 'string' &&
+      typeof parsed.email === 'string'
+    )
+      return parsed as AuthSession
+  } catch {
+    // A corrupted browser entry is treated as a signed-out session.
+  }
+  return null
+}
+
+function AuthScreen({
+  onSubmit,
+  onGuest,
+  error,
+  busy,
+}: {
+  onSubmit: (
+    mode: 'login' | 'register',
+    email: string,
+    password: string,
+  ) => void
+  onGuest: () => void
+  error: string
+  busy: boolean
+}) {
+  const [mode, setMode] = useState<'login' | 'register'>('login')
+  const [email, setEmail] = useState('')
+  const [password, setPassword] = useState('')
+  return (
+    <ScrollView contentContainerStyle={styles.content}>
+      <Header
+        step="Личный кабинет"
+        title={mode === 'login' ? 'Войти в аккаунт' : 'Создать аккаунт'}
+        subtitle="Ваши планы будут доступны после повторного входа."
+      />
+      <View style={styles.card}>
+        <Text style={styles.label}>Email</Text>
+        <TextInput
+          value={email}
+          onChangeText={setEmail}
+          autoCapitalize="none"
+          keyboardType="email-address"
+          autoComplete="email"
+          style={styles.input}
+        />
+        <Text style={styles.label}>Пароль (не менее 12 символов)</Text>
+        <TextInput
+          value={password}
+          onChangeText={setPassword}
+          secureTextEntry
+          autoComplete={mode === 'login' ? 'current-password' : 'new-password'}
+          style={styles.input}
+        />
+        {error ? <Text style={styles.validationError}>{error}</Text> : null}
+        {busy ? (
+          <ActivityIndicator color={colors.green} />
+        ) : (
+          <PrimaryButton
+            title={mode === 'login' ? 'Войти' : 'Зарегистрироваться'}
+            onPress={() => onSubmit(mode, email, password)}
+          />
+        )}
+      </View>
+      <PrimaryButton
+        title={mode === 'login' ? 'Создать аккаунт' : 'Уже есть аккаунт? Войти'}
+        onPress={() => setMode(mode === 'login' ? 'register' : 'login')}
+      />
+      <PrimaryButton title="Продолжить с тестовым ключом" onPress={onGuest} />
+    </ScrollView>
+  )
 }
 
 function Header({
@@ -148,6 +233,7 @@ function ProfileScreen({
   maxCookTime,
   days,
   apiKey,
+  accountEmail,
   error,
   setHeight,
   setWeight,
@@ -156,6 +242,7 @@ function ProfileScreen({
   setMaxCookTime,
   setDays,
   setApiKey,
+  openRecent,
   next,
 }: {
   height: string
@@ -165,6 +252,7 @@ function ProfileScreen({
   maxCookTime: number
   days: number
   apiKey: string
+  accountEmail: string | null
   error: string
   setHeight: (value: string) => void
   setWeight: (value: string) => void
@@ -173,6 +261,7 @@ function ProfileScreen({
   setMaxCookTime: (value: number) => void
   setDays: (value: number) => void
   setApiKey: (value: string) => void
+  openRecent: () => void
   next: () => void
 }) {
   return (
@@ -184,17 +273,21 @@ function ProfileScreen({
       />
       <View style={styles.card}>
         <Text style={styles.sectionTitle}>Основные параметры</Text>
-        <Text style={styles.label}>
-          Ключ доступа (для staging и production)
-        </Text>
-        <TextInput
-          value={apiKey}
-          onChangeText={setApiKey}
-          secureTextEntry
-          autoCapitalize="none"
-          placeholder="Выдаётся командой проекта"
-          style={styles.input}
-        />
+        {accountEmail ? (
+          <Text style={styles.noticeText}>Аккаунт: {accountEmail}</Text>
+        ) : (
+          <>
+            <Text style={styles.label}>Тестовый ключ доступа</Text>
+            <TextInput
+              value={apiKey}
+              onChangeText={setApiKey}
+              secureTextEntry
+              autoCapitalize="none"
+              placeholder="Выдаётся командой проекта"
+              style={styles.input}
+            />
+          </>
+        )}
         <View style={styles.columns}>
           <Field
             label="Рост"
@@ -266,9 +359,10 @@ function ProfileScreen({
         {error ? <Text style={styles.validationError}>{error}</Text> : null}
       </View>
       <PrimaryButton title="Продолжить" onPress={next} />
-      <Text style={styles.privacy}>
-        Для быстрой проверки выберите 1 день. Локально ключ не нужен.
-      </Text>
+      {accountEmail ? (
+        <PrimaryButton title="Открыть последний план" onPress={openRecent} />
+      ) : null}
+      <Text style={styles.privacy}>Для быстрой проверки выберите 1 день.</Text>
     </ScrollView>
   )
 }
@@ -589,6 +683,99 @@ export default function App() {
   const [preferred, setPreferred] = useState<string[]>([])
   const [excluded, setExcluded] = useState<string[]>([])
   const [apiKey, setApiKey] = useState('')
+  const [session, setSession] = useState<AuthSession | null>(readSession)
+  const [authError, setAuthError] = useState('')
+  const [authBusy, setAuthBusy] = useState(false)
+
+  useEffect(() => {
+    if (!session) return
+    void fetch(apiUrl + '/api/v1/auth/me', {
+      headers: { Authorization: `Bearer ${session.access_token}` },
+    })
+      .then((response) => {
+        if (response.status === 401) {
+          if (typeof window !== 'undefined')
+            window.localStorage.removeItem('meal-planner-session')
+          setSession(null)
+          setScreen('auth')
+        }
+      })
+      .catch(() => undefined)
+  }, [session])
+
+  async function submitAuth(
+    mode: 'login' | 'register',
+    email: string,
+    password: string,
+  ) {
+    if (password.length < 12 || !email.includes('@')) {
+      setAuthError('Введите email и пароль не короче 12 символов')
+      return
+    }
+    setAuthBusy(true)
+    setAuthError('')
+    try {
+      const response = await fetch(apiUrl + '/api/v1/auth/' + mode, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ email, password }),
+      })
+      const body = await response.json()
+      if (!response.ok) {
+        throw new Error(
+          response.status === 409
+            ? 'Такой email уже зарегистрирован'
+            : response.status === 401
+              ? 'Неверный email или пароль'
+              : body.message || 'Не удалось войти',
+        )
+      }
+      const nextSession = body as AuthSession
+      if (typeof window !== 'undefined')
+        window.localStorage.setItem(
+          'meal-planner-session',
+          JSON.stringify(nextSession),
+        )
+      setSession(nextSession)
+      setApiKey('')
+      setPlan(null)
+      setScreen('profile')
+    } catch (reason) {
+      setAuthError(reason instanceof Error ? reason.message : 'Ошибка сети')
+    } finally {
+      setAuthBusy(false)
+    }
+  }
+
+  async function signOut() {
+    if (session) {
+      await fetch(apiUrl + '/api/v1/auth/logout', {
+        method: 'POST',
+        headers: { Authorization: `Bearer ${session.access_token}` },
+      }).catch(() => undefined)
+    }
+    if (typeof window !== 'undefined')
+      window.localStorage.removeItem('meal-planner-session')
+    setSession(null)
+    setPlan(null)
+    setScreen('auth')
+  }
+
+  async function openRecentPlan() {
+    if (!session) return
+    try {
+      const response = await fetch(apiUrl + '/api/v1/meal-plans', {
+        headers: { Authorization: `Bearer ${session.access_token}` },
+      })
+      if (!response.ok) throw new Error('Не удалось открыть сохранённые планы')
+      const plans = (await response.json()) as PlanResponse[]
+      if (!plans.length) throw new Error('У вас пока нет сохранённых планов')
+      setPlan(plans[0])
+      setScreen('plan')
+    } catch (reason) {
+      setProfileError(reason instanceof Error ? reason.message : 'Ошибка сети')
+    }
+  }
 
   const loadCatalog = useCallback(async () => {
     try {
@@ -720,7 +907,11 @@ export default function App() {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
-          ...(apiKey ? { 'X-API-Key': apiKey } : {}),
+          ...(session
+            ? { Authorization: `Bearer ${session.access_token}` }
+            : apiKey
+              ? { 'X-API-Key': apiKey }
+              : {}),
         },
         body: JSON.stringify({
           profile: { height_cm: Number(height), weight_kg: Number(weight) },
@@ -758,6 +949,23 @@ export default function App() {
     <SafeAreaView style={styles.safeArea}>
       <StatusBar style="dark" />
       <View style={styles.phone}>
+        {session && screen !== 'auth' ? (
+          <Pressable accessibilityRole="button" onPress={() => void signOut()}>
+            <Text style={styles.privacy}>
+              Выйти из аккаунта {session.email}
+            </Text>
+          </Pressable>
+        ) : null}
+        {screen === 'auth' && (
+          <AuthScreen
+            onSubmit={(mode, email, password) =>
+              void submitAuth(mode, email, password)
+            }
+            onGuest={() => setScreen('profile')}
+            error={authError}
+            busy={authBusy}
+          />
+        )}
         {screen === 'profile' && (
           <ProfileScreen
             height={height}
@@ -767,6 +975,7 @@ export default function App() {
             maxCookTime={maxCookTime}
             days={days}
             apiKey={apiKey}
+            accountEmail={session?.email ?? null}
             error={profileError}
             setHeight={setHeight}
             setWeight={setWeight}
@@ -775,6 +984,7 @@ export default function App() {
             setMaxCookTime={setMaxCookTime}
             setDays={setDays}
             setApiKey={setApiKey}
+            openRecent={() => void openRecentPlan()}
             next={continueToPantry}
           />
         )}

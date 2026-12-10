@@ -80,8 +80,12 @@ def test_gigachat_failure_falls_back_to_cheaper_model(monkeypatch: pytest.Monkey
             timeout: float,
             max_retries: int,
             verify_ssl_certs: bool,
+            base_url: str,
+            ca_bundle_file: str,
         ) -> None:
             self.model = model
+            assert base_url.startswith("https://")
+            assert ca_bundle_file
             assert timeout > 0
             assert max_retries == 0
             models_seen.append(model)
