@@ -12,6 +12,13 @@ WORKDIR /app
 
 COPY pyproject.toml README.md ./
 COPY app ./app
+RUN apt-get update \
+    && apt-get install -y --no-install-recommends ca-certificates curl \
+    && curl -k "https://gu-st.ru/content/lending/russian_trusted_root_ca_pem.crt" \
+       -o /usr/local/share/ca-certificates/russian-trusted-root-ca.crt \
+    && update-ca-certificates \
+    && rm -rf /var/lib/apt/lists/*
+
 RUN pip install --no-cache-dir .
 
 COPY alembic.ini ./

@@ -183,6 +183,7 @@ class GigaChatProvider:
             return GigaChat(
                 credentials=credentials,
                 base_url="https://api.giga.chat/v1",
+                ca_bundle_file="/etc/ssl/certs/ca-certificates.crt",
                 model=model,
                 timeout=settings.llm_timeout_seconds,
                 max_retries=0,  # The explicit model fallback below is the sole retry.
