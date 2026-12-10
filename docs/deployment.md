@@ -5,10 +5,16 @@
 
 ## Backend на Render
 
+- Language: `Docker`; Root Directory: `backend`.
+- Docker Command: оставить пустым. `backend/start.sh` выполняет миграции и запускает
+  Uvicorn на порту `PORT`.
+- Health Check Path: `/health`.
+
+Если выбран Python runtime вместо Docker:
+
 - Root Directory: `backend`
 - Build Command: `pip install .`
 - Start Command: `alembic upgrade head && uvicorn app.main:app --host 0.0.0.0 --port $PORT`
-- Health Check Path: `/health`
 
 Обязательные env:
 
