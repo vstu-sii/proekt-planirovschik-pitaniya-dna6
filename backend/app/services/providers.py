@@ -182,6 +182,7 @@ class GigaChatProvider:
         def make_client(model: str):
             return GigaChat(
                 credentials=credentials,
+                base_url="https://api.giga.chat/v1",
                 model=model,
                 timeout=settings.llm_timeout_seconds,
                 max_retries=0,  # The explicit model fallback below is the sole retry.
