@@ -208,7 +208,7 @@ Backend первой версии уже развёрнут на Render. Пос�
 | API | https://meal-planner-dna6-api.onrender.com |
 | Swagger UI | https://meal-planner-dna6-api.onrender.com/docs |
 | Health check | https://meal-planner-dna6-api.onrender.com/health |
-| Web-прототип | будет добавлен после создания Render Static Site |
+| Web-прототип лабораторной 5 (staging, demo-модель) | https://meal-planner-dna6-web-lab5.onrender.com/ |
 
 Полная инструкция для backend, PostgreSQL и Static Site находится в
 [`docs/deployment.md`](docs/deployment.md).

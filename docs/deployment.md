@@ -56,3 +56,17 @@ GigaChat является провайдером по умолчанию для 
 Если вместо плана появляется ошибка 401, проверьте `USER_API_KEYS` у backend и выдайте
 тестировщику один из ключей безопасным каналом. Ошибка сети обычно означает неверный
 `EXPO_PUBLIC_API_URL` или отсутствие адреса Static Site в `CORS_ORIGINS`.
+
+## Временный стенд лабораторной 5
+
+- Web: https://meal-planner-dna6-web-lab5.onrender.com/
+- API: https://meal-planner-dna6-api-staging.onrender.com/
+- Ветка обоих сервисов: `lab5-delivery-testing`; окружение Render: `Staging`.
+- PostgreSQL: `meal-planner-dna6-db-dec2026`, бесплатный план, срок до 9 января 2027 г.
+- Для этого стенда явно задан `AI_PROVIDER=demo`, потому что в Render нет
+  `GIGACHAT_CREDENTIALS`. Production-конфигурация в коде по умолчанию использует
+  GigaChat; для живого вызова нужно добавить ключ в Render и переключить `AI_PROVIDER`.
+
+Старый production PostgreSQL Render истёк и приостановлен. Старые сохранённые планы
+не появились в новой базе. По сообщению панели Render, старую базу и данные удалят
+через два дня после 10 декабря 2026 г., если её не перевести на платный план.

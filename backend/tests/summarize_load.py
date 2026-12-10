@@ -13,8 +13,19 @@ def main() -> None:
     args = parser.parse_args()
 
     rows = []
-    for path in sorted(args.directory.glob("*.json")):
+    for path in sorted(args.directory.glob("*-c*.json")):
         result = json.loads(path.read_text())
+        required_fields = {
+            "scenario",
+            "concurrency",
+            "statuses",
+            "requests",
+            "success_rate",
+            "p95_seconds",
+            "throughput_rps",
+        }
+        if not required_fields <= result.keys():
+            raise SystemExit(f"Invalid load result: {path}")
         rows.append(result)
     if not rows:
         raise SystemExit("No load result files found")
