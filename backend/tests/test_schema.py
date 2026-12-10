@@ -12,4 +12,8 @@ def test_expected_tables_are_registered() -> None:
         "meals",
         "meal_ingredients",
         "shopping_list_items",
+        "meal_plan_results",
+        "daily_usage",
+        "auth_accounts",
+        "auth_sessions",
     }
