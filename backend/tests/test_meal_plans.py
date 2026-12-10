@@ -40,6 +40,28 @@ app.dependency_overrides[get_db] = override_db
 client = TestClient(app)
 
 
+def test_catalog_is_available_for_product_picker() -> None:
+    response = client.get("/api/v1/products")
+    assert response.status_code == 200
+    assert {"Гречка", "Рис", "Яйцо"}.issubset(set(response.json()))
+    assert len(response.json()) >= 10
+
+
+def test_rejects_unknown_preferred_product() -> None:
+    response = client.post(
+        "/api/v1/ai/meal-plans",
+        json={
+            "profile": {"height_cm": 178, "weight_kg": 74},
+            "goal": "поддержание веса",
+            "budget": {"amount": 3500, "currency": "RUB"},
+            "days": 1,
+            "preferred_products": ["несуществующий продукт"],
+            "max_cook_time_min": 30,
+        },
+    )
+    assert response.status_code == 422
+
+
 @pytest.mark.parametrize("with_pantry", [False, True])
 def test_generate_and_read_persisted_plan(with_pantry: bool) -> None:
     response = client.post(

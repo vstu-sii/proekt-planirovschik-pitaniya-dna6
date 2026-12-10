@@ -9,7 +9,7 @@ class Settings:
         "DATABASE_URL",
         "postgresql+psycopg://meal_planner:meal_planner@localhost:5432/meal_planner",
     )
-    ai_provider: str = os.getenv("AI_PROVIDER", "demo")
+    ai_provider: str = os.getenv("AI_PROVIDER", "gigachat")
     llm_base_url: str = os.getenv("LLM_BASE_URL", "http://llm-mock:8080")
     llm_timeout_seconds: float = float(os.getenv("LLM_TIMEOUT_SECONDS", "30"))
     trace_collector_url: str = os.getenv("TRACE_COLLECTOR_URL", "")

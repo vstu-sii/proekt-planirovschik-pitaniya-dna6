@@ -6,7 +6,7 @@ x-backend-environment: &backend-environment
   LLM_BASE_URL: ${LLM_BASE_URL:-http://llm-mock:8080}
   LLM_API_KEY: ${LLM_API_KEY:-}
   LLM_TIMEOUT_SECONDS: ${LLM_TIMEOUT_SECONDS:-30}
-  AI_PROVIDER: ${AI_PROVIDER:-http}
+  AI_PROVIDER: http
   TRACE_COLLECTOR_URL: ${TRACE_COLLECTOR_URL:-http://tracing:9411}
   CORS_ORIGINS: ${CORS_ORIGINS:-http://localhost:8080,http://localhost:8081}
   GIGACHAT_CREDENTIALS: ${GIGACHAT_CREDENTIALS:-}

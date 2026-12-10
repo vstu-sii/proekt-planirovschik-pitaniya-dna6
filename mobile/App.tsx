@@ -1,5 +1,5 @@
 import { StatusBar } from 'expo-status-bar'
-import { useState } from 'react'
+import { useCallback, useEffect, useState } from 'react'
 import {
   ActivityIndicator,
   Pressable,
@@ -11,10 +11,9 @@ import {
   View,
 } from 'react-native'
 
-type Screen = 'profile' | 'pantry' | 'loading' | 'plan' | 'error'
+type Screen = 'profile' | 'pantry' | 'loading' | 'plan' | 'shopping' | 'error'
 type NavigationScreen = 'profile' | 'pantry' | 'plan'
 type Goal = 'снижение веса' | 'поддержание веса' | 'набор веса'
-type PantryKey = 'buckwheat' | 'eggs' | 'beans'
 
 type ApiMeal = {
   name: string
@@ -45,6 +44,7 @@ type PlanResponse = {
 
 const screens: NavigationScreen[] = ['profile', 'pantry', 'plan']
 const apiUrl = process.env.EXPO_PUBLIC_API_URL ?? 'http://localhost:8000'
+const extraExclusions = ['арахис', 'сельдерей', 'рыба', 'соя', 'кунжут']
 
 function initialScreen(): NavigationScreen {
   if (typeof window === 'undefined') return 'profile'
@@ -146,6 +146,7 @@ function ProfileScreen({
   budget,
   goal,
   maxCookTime,
+  days,
   apiKey,
   error,
   setHeight,
@@ -153,6 +154,7 @@ function ProfileScreen({
   setBudget,
   setGoal,
   setMaxCookTime,
+  setDays,
   setApiKey,
   next,
 }: {
@@ -161,6 +163,7 @@ function ProfileScreen({
   budget: string
   goal: Goal
   maxCookTime: number
+  days: number
   apiKey: string
   error: string
   setHeight: (value: string) => void
@@ -168,6 +171,7 @@ function ProfileScreen({
   setBudget: (value: string) => void
   setGoal: (value: Goal) => void
   setMaxCookTime: (value: number) => void
+  setDays: (value: number) => void
   setApiKey: (value: string) => void
   next: () => void
 }) {
@@ -206,7 +210,7 @@ function ProfileScreen({
           />
         </View>
         <Field
-          label="Бюджет на неделю"
+          label="Бюджет на выбранный период"
           value={budget}
           suffix="₽"
           onChangeText={setBudget}
@@ -232,6 +236,18 @@ function ProfileScreen({
             Набрать вес
           </Chip>
         </View>
+        <Text style={styles.label}>На сколько дней</Text>
+        <View style={styles.chips}>
+          {[1, 3, 7].map((count) => (
+            <Chip
+              key={count}
+              active={days === count}
+              onPress={() => setDays(count)}
+            >
+              {count === 1 ? '1 день' : count === 3 ? '3 дня' : '7 дней'}
+            </Chip>
+          ))}
+        </View>
         <Text style={styles.label}>Сколько готовить одно блюдо</Text>
         <View style={styles.chips}>
           <Chip active={maxCookTime === 15} onPress={() => setMaxCookTime(15)}>
@@ -251,93 +267,133 @@ function ProfileScreen({
       </View>
       <PrimaryButton title="Продолжить" onPress={next} />
       <Text style={styles.privacy}>
-        Ваши данные используются только для составления плана
+        Для быстрой проверки выберите 1 день. Локально ключ не нужен.
       </Text>
     </ScrollView>
   )
 }
 
-const pantryOptions: Record<
-  PantryKey,
-  { name: string; amount: string; amount_g: number }
-> = {
-  buckwheat: { name: 'Гречка', amount: '450 г', amount_g: 450 },
-  eggs: { name: 'Яйца', amount: '6 шт', amount_g: 360 },
-  beans: {
-    name: 'Фасоль консервированная',
-    amount: '1 банка',
-    amount_g: 400,
-  },
-}
-
 function PantryScreen({
-  selected,
+  products,
+  catalogLoading,
+  catalogError,
+  formError,
+  reloadCatalog,
+  pantry,
+  preferred,
   excluded,
   togglePantry,
+  setPantryAmount,
+  togglePreferred,
   toggleExcluded,
   next,
 }: {
-  selected: PantryKey[]
+  products: string[]
+  catalogLoading: boolean
+  catalogError: string
+  formError: string
+  reloadCatalog: () => void
+  pantry: Record<string, string>
+  preferred: string[]
   excluded: string[]
-  togglePantry: (value: PantryKey) => void
-  toggleExcluded: (value: string) => void
+  togglePantry: (name: string) => void
+  setPantryAmount: (name: string, value: string) => void
+  togglePreferred: (name: string) => void
+  toggleExcluded: (name: string) => void
   next: () => void
 }) {
+  const exclusions = [...new Set([...extraExclusions, ...products])]
   return (
     <ScrollView contentContainerStyle={styles.content}>
       <Header
         step="Шаг 2 из 2"
-        title="Что уже есть дома?"
-        subtitle="Учтём запасы, чтобы покупать меньше и не выбрасывать продукты."
+        title="Выберите продукты"
+        subtitle="Отметьте запасы дома, пожелания для меню и продукты, которые нельзя использовать."
       />
       <View style={styles.card}>
-        <Text style={styles.sectionTitle}>Ваши продукты</Text>
-        {(
-          Object.entries(pantryOptions) as [
-            PantryKey,
-            (typeof pantryOptions)[PantryKey],
-          ][]
-        ).map(([key, item]) => (
-          <Pressable
-            key={key}
-            onPress={() => togglePantry(key)}
-            style={styles.productRow}
-          >
-            <View style={styles.productIcon}>
-              <Text>{selected.includes(key) ? '✓' : '＋'}</Text>
+        <Text style={styles.sectionTitle}>Продукты дома</Text>
+        {catalogLoading && <ActivityIndicator color={colors.green} />}
+        {catalogError ? (
+          <View>
+            <Text style={styles.validationError}>{catalogError}</Text>
+            <PrimaryButton title="Повторить загрузку" onPress={reloadCatalog} />
+          </View>
+        ) : null}
+        {products.map((name) => {
+          const selected = pantry[name] !== undefined
+          return (
+            <View key={name}>
+              <Pressable
+                accessibilityRole="button"
+                accessibilityLabel={`${selected ? 'Убрать' : 'Добавить'} ${name} из запасов`}
+                onPress={() => togglePantry(name)}
+                style={styles.productRow}
+              >
+                <View style={styles.productIcon}>
+                  <Text>{selected ? '✓' : '＋'}</Text>
+                </View>
+                <View style={styles.productText}>
+                  <Text style={styles.productName}>{name}</Text>
+                  <Text style={styles.productAmount}>
+                    {selected ? 'В запасах' : 'Нажмите, чтобы добавить'}
+                  </Text>
+                </View>
+                <Text style={styles.remove}>{selected ? '×' : ''}</Text>
+              </Pressable>
+              {selected && (
+                <View style={styles.amountRow}>
+                  <Text style={styles.label}>Количество, г</Text>
+                  <TextInput
+                    accessibilityLabel={`Количество ${name} в граммах`}
+                    keyboardType="numeric"
+                    onChangeText={(value) => setPantryAmount(name, value)}
+                    style={styles.amountInput}
+                    value={pantry[name]}
+                  />
+                </View>
+              )}
             </View>
-            <View style={styles.productText}>
-              <Text style={styles.productName}>{item.name}</Text>
-              <Text style={styles.productAmount}>{item.amount}</Text>
-            </View>
-            <Text style={styles.remove}>
-              {selected.includes(key) ? '×' : ''}
-            </Text>
-          </Pressable>
-        ))}
-        <View style={styles.addProduct}>
-          <Text style={styles.addProductText}>
-            Нажмите продукт, чтобы добавить или убрать
-          </Text>
+          )
+        })}
+      </View>
+      <View style={styles.notice}>
+        <Text style={styles.noticeTitle}>Хочу видеть в меню</Text>
+        <Text style={styles.noticeText}>
+          Пожелания передаются модели. План может не включить их, если мешают
+          ограничения или бюджет.
+        </Text>
+        <View style={[styles.chips, styles.restrictionChips]}>
+          {products.map((name) => (
+            <Chip
+              key={name}
+              active={preferred.includes(name)}
+              onPress={() => togglePreferred(name)}
+            >
+              {name}
+            </Chip>
+          ))}
         </View>
       </View>
       <View style={styles.notice}>
-        <Text style={styles.noticeTitle}>Ограничения</Text>
+        <Text style={styles.noticeTitle}>Аллергии и исключения</Text>
+        <Text style={styles.noticeText}>
+          Запрещённые продукты сервер проверит перед сохранением плана.
+        </Text>
         <View style={[styles.chips, styles.restrictionChips]}>
-          <Chip
-            active={excluded.includes('арахис')}
-            onPress={() => toggleExcluded('арахис')}
-          >
-            Без арахиса
-          </Chip>
-          <Chip
-            active={excluded.includes('сельдерей')}
-            onPress={() => toggleExcluded('сельдерей')}
-          >
-            Без сельдерея
-          </Chip>
+          {exclusions.map((name) => (
+            <Chip
+              key={name}
+              active={excluded.includes(name)}
+              onPress={() => toggleExcluded(name)}
+            >
+              {`Исключить: ${name}`}
+            </Chip>
+          ))}
         </View>
       </View>
+      {formError ? (
+        <Text style={styles.validationError}>{formError}</Text>
+      ) : null}
       <PrimaryButton title="Составить план" onPress={next} />
       <Text style={styles.privacy}>
         Обычно генерация занимает меньше минуты
@@ -346,8 +402,17 @@ function PantryScreen({
   )
 }
 
-function PlanScreen({ plan, budget }: { plan: PlanResponse; budget: number }) {
-  const meals = plan.days[0]?.meals ?? []
+function PlanScreen({
+  plan,
+  budget,
+  preferred,
+  onOpenShopping,
+}: {
+  plan: PlanResponse
+  budget: number
+  preferred: string[]
+  onOpenShopping: () => void
+}) {
   const mealTypes: Record<string, string> = {
     breakfast: 'Завтрак',
     lunch: 'Обед',
@@ -358,8 +423,8 @@ function PlanScreen({ plan, budget }: { plan: PlanResponse; budget: number }) {
     <ScrollView contentContainerStyle={styles.content}>
       <Header
         step="План готов"
-        title="Понедельник"
-        subtitle="Рацион укладывается в бюджет и использует продукты из ваших запасов."
+        title="Ваш план питания"
+        subtitle={`Рацион на ${plan.days.length} дн. с учётом бюджета и запасов.`}
       />
       <View style={styles.summary}>
         <View>
@@ -382,28 +447,38 @@ function PlanScreen({ plan, budget }: { plan: PlanResponse; budget: number }) {
           <Text style={styles.summaryLabel}>стоимость</Text>
         </View>
       </View>
-      {meals.map((meal, index) => (
-        <View key={meal.name} style={styles.mealCard}>
-          <View
-            style={[styles.mealNumber, index === 1 && styles.mealNumberAccent]}
-          >
-            <Text style={styles.mealNumberText}>{index + 1}</Text>
-          </View>
-          <View style={styles.mealBody}>
-            <Text style={styles.mealType}>
-              {mealTypes[meal.meal_type] ?? meal.meal_type}
-            </Text>
-            <Text style={styles.mealName}>{meal.name}</Text>
-            <Text style={styles.mealMeta}>
-              {meal.ingredients.length} ингредиента · {meal.cook_time_min} мин
-            </Text>
-          </View>
-          <Text style={styles.chevron}>›</Text>
+      {plan.days.map((day) => (
+        <View key={day.day}>
+          <Text style={styles.dayTitle}>День {day.day}</Text>
+          {day.meals.map((meal, index) => (
+            <View key={day.day + '-' + index} style={styles.mealCard}>
+              <View
+                style={[
+                  styles.mealNumber,
+                  index === 1 && styles.mealNumberAccent,
+                ]}
+              >
+                <Text style={styles.mealNumberText}>{index + 1}</Text>
+              </View>
+              <View style={styles.mealBody}>
+                <Text style={styles.mealType}>
+                  {mealTypes[meal.meal_type] ?? meal.meal_type}
+                </Text>
+                <Text style={styles.mealName}>{meal.name}</Text>
+                <Text style={styles.mealMeta}>
+                  {meal.ingredients.length} ингредиента · {meal.cook_time_min}{' '}
+                  мин
+                </Text>
+              </View>
+            </View>
+          ))}
         </View>
       ))}
       <View style={styles.budgetCard}>
         <View>
-          <Text style={styles.noticeTitle}>Бюджет недели</Text>
+          <Text style={styles.noticeTitle}>
+            Бюджет на {plan.days.length} дн.
+          </Text>
           <Text style={styles.noticeText}>
             Осталось {Math.max(0, Math.round(budget - plan.totals.cost))} ₽ из{' '}
             {Math.round(budget)} ₽
@@ -411,7 +486,57 @@ function PlanScreen({ plan, budget }: { plan: PlanResponse; budget: number }) {
         </View>
         <Text style={styles.budgetOk}>✓</Text>
       </View>
-      <PrimaryButton title="Открыть список покупок" onPress={() => undefined} />
+      {preferred.length > 0 ? (
+        <Text style={styles.privacy}>
+          Пожелания: {preferred.join(', ')}. Их наличие в меню зависит от
+          ограничений и бюджета.
+        </Text>
+      ) : null}
+      <PrimaryButton title="Открыть список покупок" onPress={onOpenShopping} />
+    </ScrollView>
+  )
+}
+
+function ShoppingScreen({
+  plan,
+  back,
+}: {
+  plan: PlanResponse
+  back: () => void
+}) {
+  return (
+    <ScrollView contentContainerStyle={styles.content}>
+      <Header
+        step="Список покупок"
+        title="Что купить"
+        subtitle="Количество учитывает выбранные продукты дома."
+      />
+      <View style={styles.card}>
+        {plan.shopping_list.length === 0 ? (
+          <Text style={styles.noticeText}>
+            Все нужные продукты уже есть дома.
+          </Text>
+        ) : (
+          plan.shopping_list.map((item) => (
+            <View key={item.name} style={styles.productRow}>
+              <View style={styles.productText}>
+                <Text style={styles.productName}>{item.name}</Text>
+                <Text style={styles.productAmount}>
+                  {Math.round(item.amount_g)} г
+                </Text>
+              </View>
+              <Text style={styles.productName}>
+                {Math.round(item.estimated_cost)} ₽
+              </Text>
+            </View>
+          ))
+        )}
+      </View>
+      <View style={styles.budgetCard}>
+        <Text style={styles.noticeTitle}>Итого</Text>
+        <Text style={styles.productName}>{Math.round(plan.totals.cost)} ₽</Text>
+      </View>
+      <PrimaryButton title="Вернуться к плану" onPress={back} />
     </ScrollView>
   )
 }
@@ -450,14 +575,55 @@ export default function App() {
   const [plan, setPlan] = useState<PlanResponse | null>(null)
   const [error, setError] = useState('Проверьте соединение и повторите запрос')
   const [profileError, setProfileError] = useState('')
+  const [pantryError, setPantryError] = useState('')
   const [height, setHeight] = useState('178')
   const [weight, setWeight] = useState('74')
   const [budget, setBudget] = useState('3500')
   const [goal, setGoal] = useState<Goal>('поддержание веса')
   const [maxCookTime, setMaxCookTime] = useState(30)
-  const [pantry, setPantry] = useState<PantryKey[]>(['buckwheat', 'beans'])
-  const [excluded, setExcluded] = useState<string[]>(['арахис', 'сельдерей'])
+  const [days, setDays] = useState(1)
+  const [products, setProducts] = useState<string[]>([])
+  const [catalogLoading, setCatalogLoading] = useState(true)
+  const [catalogError, setCatalogError] = useState('')
+  const [pantry, setPantry] = useState<Record<string, string>>({})
+  const [preferred, setPreferred] = useState<string[]>([])
+  const [excluded, setExcluded] = useState<string[]>([])
   const [apiKey, setApiKey] = useState('')
+
+  const loadCatalog = useCallback(async () => {
+    try {
+      const response = await fetch(apiUrl + '/api/v1/products')
+      if (!response.ok) throw new Error('Каталог недоступен')
+      const names: unknown = await response.json()
+      if (
+        !Array.isArray(names) ||
+        names.length === 0 ||
+        !names.every((name) => typeof name === 'string')
+      ) {
+        throw new Error('Каталог повреждён')
+      }
+      setProducts(names)
+    } catch (reason) {
+      setCatalogError(
+        reason instanceof Error
+          ? reason.message
+          : 'Не удалось загрузить каталог',
+      )
+    } finally {
+      setCatalogLoading(false)
+    }
+  }, [])
+
+  function reloadCatalog() {
+    setCatalogLoading(true)
+    setCatalogError('')
+    void loadCatalog()
+  }
+
+  useEffect(() => {
+    const timer = setTimeout(() => void loadCatalog(), 0)
+    return () => clearTimeout(timer)
+  }, [loadCatalog])
 
   function continueToPantry() {
     const parsedHeight = Number(height)
@@ -487,26 +653,70 @@ export default function App() {
     setScreen('pantry')
   }
 
-  function togglePantry(value: PantryKey) {
-    setPantry((current) =>
-      current.includes(value)
-        ? current.filter((item) => item !== value)
-        : [...current, value],
-    )
+  function togglePantry(name: string) {
+    setPantry((current) => {
+      const updated = { ...current }
+      if (updated[name] === undefined) updated[name] = '100'
+      else delete updated[name]
+      return updated
+    })
+    setExcluded((current) => current.filter((item) => item !== name))
   }
 
-  function toggleExcluded(value: string) {
-    setExcluded((current) =>
-      current.includes(value)
-        ? current.filter((item) => item !== value)
-        : [...current, value],
+  function setPantryAmount(name: string, value: string) {
+    setPantry((current) => ({ ...current, [name]: value }))
+  }
+
+  function togglePreferred(name: string) {
+    setPreferred((current) =>
+      current.includes(name)
+        ? current.filter((item) => item !== name)
+        : [...current, name],
     )
+    setExcluded((current) => current.filter((item) => item !== name))
+  }
+
+  function toggleExcluded(name: string) {
+    const adding = !excluded.includes(name)
+    setExcluded((current) =>
+      current.includes(name)
+        ? current.filter((item) => item !== name)
+        : [...current, name],
+    )
+    if (adding) {
+      setPreferred((current) => current.filter((item) => item !== name))
+      setPantry((current) => {
+        const updated = { ...current }
+        delete updated[name]
+        return updated
+      })
+    }
   }
 
   async function generatePlan() {
+    if (products.length === 0) {
+      setPantryError('Сначала загрузите каталог продуктов')
+      return
+    }
+    const selectedPantry = Object.entries(pantry).map(([name, value]) => ({
+      name,
+      amount_g: Number(value),
+    }))
+    if (
+      selectedPantry.some(
+        (item) =>
+          !Number.isFinite(item.amount_g) ||
+          item.amount_g <= 0 ||
+          item.amount_g > 10000,
+      )
+    ) {
+      setPantryError('Количество продукта должно быть от 1 до 10 000 г')
+      return
+    }
+    setPantryError('')
     setScreen('loading')
     try {
-      const response = await fetch(`${apiUrl}/api/v1/ai/meal-plans`, {
+      const response = await fetch(apiUrl + '/api/v1/ai/meal-plans', {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
@@ -516,21 +726,25 @@ export default function App() {
           profile: { height_cm: Number(height), weight_kg: Number(weight) },
           goal,
           budget: { amount: Number(budget), currency: 'RUB' },
-          days: 7,
-          restrictions: excluded.map((item) => `без ${item}`),
+          days,
+          restrictions: excluded.map((item) => 'без ' + item),
           excluded_products: excluded,
-          pantry: pantry.map((key) => ({
-            name: pantryOptions[key].name,
-            amount_g: pantryOptions[key].amount_g,
-          })),
+          preferred_products: preferred,
+          pantry: selectedPantry,
           max_cook_time_min: maxCookTime,
         }),
       })
       if (!response.ok) {
         const body = await response.json().catch(() => ({}))
-        throw new Error(
-          body.message ?? body.detail ?? `Ошибка API: ${response.status}`,
-        )
+        const message =
+          response.status === 401
+            ? 'Введите ключ доступа на первом экране'
+            : response.status === 429
+              ? 'Дневной лимит генераций исчерпан'
+              : (body.message ??
+                body.detail ??
+                'Ошибка API: ' + response.status)
+        throw new Error(message)
       }
       setPlan((await response.json()) as PlanResponse)
       setScreen('plan')
@@ -551,6 +765,7 @@ export default function App() {
             budget={budget}
             goal={goal}
             maxCookTime={maxCookTime}
+            days={days}
             apiKey={apiKey}
             error={profileError}
             setHeight={setHeight}
@@ -558,31 +773,50 @@ export default function App() {
             setBudget={setBudget}
             setGoal={setGoal}
             setMaxCookTime={setMaxCookTime}
+            setDays={setDays}
             setApiKey={setApiKey}
             next={continueToPantry}
           />
         )}
         {screen === 'pantry' && (
           <PantryScreen
-            selected={pantry}
+            products={products}
+            catalogLoading={catalogLoading}
+            catalogError={catalogError}
+            formError={pantryError}
+            reloadCatalog={reloadCatalog}
+            pantry={pantry}
+            preferred={preferred}
             excluded={excluded}
             togglePantry={togglePantry}
+            setPantryAmount={setPantryAmount}
+            togglePreferred={togglePreferred}
             toggleExcluded={toggleExcluded}
             next={generatePlan}
           />
         )}
         {screen === 'loading' && <LoadingScreen />}
         {screen === 'plan' && plan && (
-          <PlanScreen plan={plan} budget={Number(budget)} />
+          <PlanScreen
+            plan={plan}
+            budget={Number(budget)}
+            preferred={preferred}
+            onOpenShopping={() => setScreen('shopping')}
+          />
+        )}
+        {screen === 'shopping' && plan && (
+          <ShoppingScreen plan={plan} back={() => setScreen('plan')} />
         )}
         {screen === 'error' && (
           <ErrorScreen message={error} retry={generatePlan} />
         )}
-        {screen !== 'loading' && screen !== 'error' && (
+        {screens.includes(screen as NavigationScreen) && (
           <View style={styles.prototypeNav}>
             {screens.map((item) => (
               <Pressable
                 key={item}
+                accessibilityRole="button"
+                accessibilityLabel={'Открыть экран: ' + item}
                 onPress={() =>
                   item !== 'plan' || plan ? setScreen(item) : undefined
                 }
@@ -727,6 +961,21 @@ const styles = StyleSheet.create({
   productText: { flex: 1, marginLeft: 12 },
   productName: { color: colors.ink, fontSize: 15, fontWeight: '700' },
   productAmount: { marginTop: 3, color: colors.muted, fontSize: 12 },
+  amountRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    paddingBottom: 8,
+  },
+  amountInput: {
+    minWidth: 96,
+    padding: 8,
+    borderWidth: 1,
+    borderColor: colors.line,
+    borderRadius: 8,
+    color: colors.ink,
+    textAlign: 'right',
+  },
   remove: { color: '#9ca69e', fontSize: 24 },
   addProduct: {
     alignItems: 'center',
@@ -791,6 +1040,12 @@ const styles = StyleSheet.create({
     fontWeight: '800',
   },
   mealMeta: { marginTop: 5, color: colors.muted, fontSize: 12 },
+  dayTitle: {
+    marginVertical: 12,
+    color: colors.ink,
+    fontSize: 18,
+    fontWeight: '800',
+  },
   chevron: { color: colors.muted, fontSize: 28 },
   budgetCard: {
     flexDirection: 'row',

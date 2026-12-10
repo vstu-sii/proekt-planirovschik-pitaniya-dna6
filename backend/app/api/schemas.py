@@ -30,6 +30,7 @@ class MealPlanRequest(BaseModel):
     days: int = Field(ge=1, le=14)
     restrictions: list[str] = Field(default_factory=list, max_length=20)
     excluded_products: list[str] = Field(default_factory=list, max_length=50)
+    preferred_products: list[str] = Field(default_factory=list, max_length=20)
     pantry: list[PantryItemInput] = Field(default_factory=list, max_length=100)
     max_cook_time_min: int = Field(ge=1, le=240)
 

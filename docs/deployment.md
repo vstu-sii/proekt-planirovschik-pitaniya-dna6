@@ -15,20 +15,17 @@
 ```env
 APP_ENV=production
 DATABASE_URL=<Render PostgreSQL external/internal URL>
-AI_PROVIDER=demo
+AI_PROVIDER=gigachat
+GIGACHAT_CREDENTIALS=<secret>
+GIGACHAT_MODEL=GigaChat-2-Pro
+GIGACHAT_FALLBACK_MODEL=GigaChat-2
 CORS_ORIGINS=<URL web-клиента>
 TRACE_COLLECTOR_URL=
 ```
 
-Для реального GigaChat вместо demo:
-
-```env
-AI_PROVIDER=gigachat
-GIGACHAT_CREDENTIALS=<secret>
-GIGACHAT_MODEL=GigaChat-2
-```
-
-Секрет добавляется только в настройках Render и не коммитится.
+GigaChat является провайдером по умолчанию для production. Секрет добавляется только
+в настройках Render и не коммитится. Для локального Compose `compose.dev.yml` явно
+использует HTTP-заглушку; это позволяет проверять интерфейс без платных вызовов.
 
 ## Web-клиент на Render Static Site
 
@@ -39,3 +36,17 @@ GIGACHAT_MODEL=GigaChat-2
 
 После создания Static Site его URL добавляется в `CORS_ORIGINS` backend, затем оба сервиса
 перезапускаются. Финальные URL фиксируются в корневом README перед сдачей.
+
+## Проверка Product без кода
+
+Откройте URL Static Site, введите выданный командой ключ доступа, выберите «1 день»
+и нажмите «Продолжить». На втором экране можно отметить продукты дома с количеством,
+желаемые продукты и аллергии/исключения. Нажмите «Составить план», затем «Открыть список
+покупок». Интерфейс загружает весь проверенный каталог из `GET /api/v1/products` и
+отправляет выбор в API. Пожелания мягкие: модель может не включить продукт при конфликте
+с запретом, временем или бюджетом. Неизвестные продукты нельзя ввести вручную, пока для
+них нет проверенных КБЖУ и цены в серверном каталоге.
+
+Если вместо плана появляется ошибка 401, проверьте `USER_API_KEYS` у backend и выдайте
+тестировщику один из ключей безопасным каналом. Ошибка сети обычно означает неверный
+`EXPO_PUBLIC_API_URL` или отсутствие адреса Static Site в `CORS_ORIGINS`.

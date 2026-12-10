@@ -106,6 +106,16 @@ jobs:
             --data-binary @/tmp/meal-plan-request.json \
             --output /tmp/staging-plan.json
           python3 -c 'import json; print("plan_id=" + json.load(open("/tmp/staging-plan.json"))["request_id"])' >> "$GITHUB_OUTPUT"
+      - name: Verify desired products, exclusions, and shopping list
+        run: |
+          mkdir -p lab5-results
+          python3 -c 'import json; from backend.tests.load_probe import PLAN; p={**PLAN,"excluded_products":["молоко","яйцо"],"preferred_products":["рис"]}; print(json.dumps(p,ensure_ascii=False))' > /tmp/product-plan-request.json
+          curl --fail-with-body -X POST http://localhost:8000/api/v1/ai/meal-plans \
+            -H 'X-API-Key: ci-staging-key-123456789012345' \
+            -H 'Content-Type: application/json' \
+            --data-binary @/tmp/product-plan-request.json \
+            --output lab5-results/product-selection.json
+          python3 -c 'import json; p=json.load(open("lab5-results/product-selection.json")); names=[i["name"].lower() for d in p["days"] for m in d["meals"] for i in m["ingredients"]]; assert "рис" in names; assert "молоко" not in names and "яйцо" not in names; assert p["shopping_list"]'
       - name: Measure staging load by user scenario
         run: |
           mkdir -p lab5-results

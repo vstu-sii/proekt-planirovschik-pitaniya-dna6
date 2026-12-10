@@ -8,10 +8,16 @@ from sqlalchemy.orm import Session
 from app.api.schemas import MealPlanRequest, MealPlanResponse
 from app.core.identity import current_user
 from app.db.session import get_db
+from app.services.catalog import CATALOG
 from app.services.meal_plans import UnsafePlanError, generate_and_store, get_stored_plan
 from app.services.quota import reserve_generation
 
 router = APIRouter(prefix="/api/v1", tags=["Meal Planning"])
+
+
+@router.get("/products", response_model=list[str])
+def list_products() -> list[str]:
+    return sorted(item.name for item in CATALOG.values())
 
 
 @router.post("/ai/meal-plans", response_model=MealPlanResponse)
