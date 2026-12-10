@@ -1,0 +1,14 @@
+{
+  "scenario": "plan",
+  "concurrency": 256,
+  "requests": 256,
+  "statuses": {
+    "200": 251,
+    "503": 5
+  },
+  "success_rate": 0.98,
+  "throughput_rps": 32.803,
+  "p50_seconds": 6.244,
+  "p95_seconds": 6.946,
+  "elapsed_seconds": 7.804
+}

@@ -58,8 +58,8 @@ def main() -> None:
     parser.add_argument("--timeout", type=float, default=35)
     parser.add_argument("--allow-generation", action="store_true")
     args = parser.parse_args()
-    if not 1 <= args.concurrency <= 32 or not 1 <= args.requests <= 100:
-        parser.error("concurrency must be 1..32 and requests 1..100")
+    if not 1 <= args.concurrency <= 256 or not 1 <= args.requests <= 256:
+        parser.error("concurrency must be 1..256 and requests 1..256")
     if args.scenario == "plan" and not args.allow_generation:
         parser.error("plan traffic requires --allow-generation")
     if args.scenario == "read":
