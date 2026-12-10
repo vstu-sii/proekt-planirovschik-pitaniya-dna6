@@ -216,6 +216,13 @@ class GigaChatProvider:
                 )
             except Exception as exc:
                 last_error = exc
+                logger.warning(
+                    "provider_attempt_failed model=%s error_type=%s cause_type=%s cause=%s",
+                    selected_model,
+                    type(exc).__name__,
+                    type(exc.__cause__).__name__ if exc.__cause__ else "none",
+                    str(exc.__cause__) if exc.__cause__ else str(exc),
+                )
                 if attempt == 0 and selected_model != cheap_model:
                     FALLBACKS.inc()
                     selected_model = cheap_model
