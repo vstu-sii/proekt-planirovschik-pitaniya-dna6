@@ -4,9 +4,9 @@
 
 Планировщик питания – AI-ассистент для персонального планирования питания: меню под бюджет, КБЖУ, аллергены и продукты, которые уже есть дома.
 
-> **Актуальный этап:** Спринт 4 / Lab 4 – Production-ready инфраструктура.
+> **Актуальный этап:** Спринт 5 / Lab 5 - Тестирование и метрики.
 >
-> **Ветка:** `lab4-product-infrastructure`
+> **Ветка:** `lab5-product-testing`
 
 ## Важно знать о проекте
 
@@ -19,7 +19,7 @@
 - **Безопасность:** zero trust к свободному тексту LLM; детерминированная серверная валидация, allowlist инструментов, минимальные права (`docs/adr/adr-03-security-boundaries.md`).
 - **Источник истины для чисел:** backend-каталог и детерминированные инструменты, а не модель (`docs/sprint-4/mvp-scope.md`, `docs/adr/adr-01-ai-pipeline-architecture.md`).
 
-## Спринт 4: текущее состояние проекта
+## Спринт 4: план и факт
 
 - **Период:** 23.11 – 11.12, 15 рабочих дней = 3 календарные недели.
 - **Гейты:** **G1** 23.11 – 27.11, **G2** 30.11 – 04.12, **G3** 07.12 – 11.12.
@@ -91,6 +91,17 @@ Baseline Quality (`docs/quality/lab3-eval-report.md`, `docs/quality/summary-full
 | [docs/sprint-4/burndown-plan.md](docs/sprint-4/burndown-plan.md) | План сгорания: 30 задач, 82 SP |
 | [docs/sprint-4/burndown-fact.md](docs/sprint-4/burndown-fact.md) | Факт сгорания по G1–G3 |
 | [docs/sprint-4/acceptance.md](docs/sprint-4/acceptance.md) | Приемка инкрементов по гейтам и DoD |
+
+### Тестирование и метрики ЛР 5
+
+| Документ | Назначение |
+| --- | --- |
+| [Обозначения в документации](docs/sprint-4/burndown.md#11-расшифровка-id-и-источники-истины) | Расшифровка префиксов, включая NS (North Star) и AC (Acceptance Cases) |
+| [North Star](docs/north-star.md) | Методика, матрица NS и AC и итоговый замер |
+| [Финальный прогон 11](docs/uc-run-lab5/uc-run-11.md) | Результаты всех 18 кейсов |
+| [Сводная аналитика](docs/uc-run-lab5/uc-run-analitycs.md) | Сравнение прогонов 1-11 |
+| [Ключевые проблемы](docs/uc-run-lab5/main-problems.md) | Исправления и условия повторной приемки |
+| [Нарратив Demo Day](docs/demo-narrative.md) | Факты финального замера для презентации |
 
 ### Use cases и диаграммы
 
