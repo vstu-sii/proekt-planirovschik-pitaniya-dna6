@@ -44,6 +44,8 @@
 | `CH`    | Change / правка Use Case по итогам валидации прототипа     | CH-01 - CH-46                  | [05-changes.md](../use-cases/validation-report/05-changes.md) - реестр правок; связанные баги - [bug-list.md](../use-cases/validation-report/bug-list.md); актуальные UC - [use-cases-list.md](../use-cases/description/01-in-scope/use-cases-list.md)                                                                                                             |
 | `UC`    | Use Case. Пользовательский сценарий продукта               | UC-1 - UC-9                    | [use-cases-list.md](../use-cases/description/01-in-scope/use-cases-list.md) (v2), [01-summary.md](../use-cases/validation-report/01-summary.md) - статус после прототипа; [mvp-scope.md](mvp-scope.md) - IN/CONDITIONAL/CUT Спринта 4                                                                                                                              |
 | `Q`     | Открытый вопрос по итогам валидации                        | Q-01 - Q-09                    | [iteration-notes.md](iteration-notes.md) §5 - реестр вопросов и статусов; ответы - [ai-engineer-answers.md](../use-cases/validation-report/ai-engineer-answers.md), [quality-safety-answers.md](../use-cases/validation-report/quality-safety-answers.md), [delivery-answers.md](../use-cases/validation-report/delivery-answers.md) |
+| `NS` | North Star - кейс замера основной продуктовой метрики | NS-01 - NS-10 | [Матрица North Star, §3](../north-star.md#3-сквозные-кейсы-north-star) |
+| `AC` | Acceptance Cases - дополнительные кейсы приемки. Критичные AC учитываются при решении о приемке | AC-01 - AC-08 | [Матрица North Star, §4](../north-star.md#4-дополнительные-кейсы-приемки) |
 
 ## 2. План и факт
 
