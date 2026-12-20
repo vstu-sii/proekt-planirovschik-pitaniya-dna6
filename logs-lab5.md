@@ -5,7 +5,7 @@
 - Проверена ветка `lab5-product-testing`. Reflog HEAD зафиксировал переход из `lab4-product-infrastructure` при создании ветки на коммите `2e71a9d`.
 - В [docs/north-star.md](docs/north-star.md) добавлен раздел для записи факта, сравнения с целью и объяснения изменений метода замера.
 - В [docs/sprint-4/acceptance.md](docs/sprint-4/acceptance.md) добавлены таблицы оценки 14 болей PRD, проверки UC-1-UC-3 на продакшене и приоритизации доработок. Для относительного пути из методички выбран существующий документ приемки спринта 4.
-- Создан [docs/demo-narrative.md](docs/demo-narrative.md) с черновиком истории и четырех слайдов Demo Day.
+- Создан [docs/demo-narrative.md](docs/demo/demo-narrative.md) с черновиком истории и четырех слайдов Demo Day.
 - Создан этот журнал. Фактический замер и приемка запланированы на этап выполнения ЛР 5.
 
 ## 09.12.2026 - замена North Star

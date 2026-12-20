@@ -101,7 +101,7 @@ Baseline Quality (`docs/quality/lab3-eval-report.md`, `docs/quality/summary-full
 | [Финальный прогон 11](docs/uc-run-lab5/uc-run-11.md) | Результаты всех 18 кейсов |
 | [Сводная аналитика](docs/uc-run-lab5/uc-run-analitycs.md) | Сравнение прогонов 1-11 |
 | [Ключевые проблемы](docs/uc-run-lab5/main-problems.md) | Исправления и условия повторной приемки |
-| [Нарратив Demo Day](docs/demo-narrative.md) | Факты финального замера для презентации |
+| [Нарратив Demo Day](docs/demo/demo-narrative.md) | Факты финального замера для презентации |
 
 ### Use cases и диаграммы
 
