@@ -11,6 +11,12 @@ import {
   View,
 } from 'react-native'
 
+import {
+  messageFromPlanException,
+  planFailureFromResponse,
+  PlanRequestError,
+} from './planErrors'
+
 type Screen =
   'auth' | 'profile' | 'pantry' | 'loading' | 'plan' | 'shopping' | 'error'
 type NavigationScreen = 'profile' | 'pantry' | 'plan'
@@ -650,9 +656,11 @@ function LoadingScreen() {
 function ErrorScreen({
   message,
   retry,
+  edit,
 }: {
   message: string
   retry: () => void
+  edit: () => void
 }) {
   return (
     <View style={styles.stateScreen}>
@@ -660,6 +668,7 @@ function ErrorScreen({
       <Text style={styles.stateTitle}>Не удалось создать план</Text>
       <Text style={styles.stateText}>{message}</Text>
       <PrimaryButton title="Попробовать ещё раз" onPress={retry} />
+      <PrimaryButton title="Изменить параметры" onPress={edit} />
     </View>
   )
 }
@@ -901,10 +910,15 @@ export default function App() {
       return
     }
     setPantryError('')
+    setPlan(null)
+    setError('')
     setScreen('loading')
+    const controller = new AbortController()
+    const timeout = setTimeout(() => controller.abort(), 45000)
     try {
       const response = await fetch(apiUrl + '/api/v1/ai/meal-plans', {
         method: 'POST',
+        signal: controller.signal,
         headers: {
           'Content-Type': 'application/json',
           ...(session
@@ -926,22 +940,37 @@ export default function App() {
         }),
       })
       if (!response.ok) {
-        const body = await response.json().catch(() => ({}))
-        const message =
-          response.status === 401
-            ? 'Введите ключ доступа на первом экране'
-            : response.status === 429
-              ? 'Дневной лимит генераций исчерпан'
-              : (body.message ??
-                body.detail ??
-                'Ошибка API: ' + response.status)
-        throw new Error(message)
+        const failure = await planFailureFromResponse(response)
+        if (failure.requestId)
+          console.warn('meal_plan_failed', {
+            status: response.status,
+            requestId: failure.requestId,
+          })
+        throw new PlanRequestError(failure.message)
       }
-      setPlan((await response.json()) as PlanResponse)
+      const received: unknown = await response.json().catch(() => null)
+      if (
+        !received ||
+        typeof received !== 'object' ||
+        !('days' in received) ||
+        !Array.isArray(received.days) ||
+        !('shopping_list' in received) ||
+        !Array.isArray(received.shopping_list) ||
+        !('totals' in received) ||
+        !received.totals
+      ) {
+        throw new PlanRequestError(
+          'Сервер вернул неполный план. Попробуйте ещё раз.',
+        )
+      }
+      setPlan(received as PlanResponse)
       setScreen('plan')
     } catch (reason) {
-      setError(reason instanceof Error ? reason.message : 'Неизвестная ошибка')
+      setPlan(null)
+      setError(messageFromPlanException(reason))
       setScreen('error')
+    } finally {
+      clearTimeout(timeout)
     }
   }
 
@@ -1018,7 +1047,11 @@ export default function App() {
           <ShoppingScreen plan={plan} back={() => setScreen('plan')} />
         )}
         {screen === 'error' && (
-          <ErrorScreen message={error} retry={generatePlan} />
+          <ErrorScreen
+            message={error}
+            retry={generatePlan}
+            edit={() => setScreen('pantry')}
+          />
         )}
         {screens.includes(screen as NavigationScreen) && (
           <View style={styles.prototypeNav}>

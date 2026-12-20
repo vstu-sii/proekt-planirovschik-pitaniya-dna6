@@ -7,6 +7,7 @@ from typing import Any, Protocol
 
 import httpx
 from prometheus_client import Counter
+from pydantic import ValidationError
 
 from app.api.schemas import DayPlan, MealPlanRequest
 from app.core.config import settings
@@ -171,6 +172,12 @@ class GigaChatProvider:
             f"Разрешённые продукты: {', '.join(item.name for item in CATALOG.values())}. "
             "В ingredients используй только точные названия из этого списка; "
             "не добавляй соль, воду, масло, специи или другие ингредиенты вне списка. "
+            "Не используй творог и любой другой продукт вне списка даже в качестве замены. "
+            "Для каждого дня верни поля day и meals; для каждого блюда — name, "
+            "meal_type, ingredients и cook_time_min; для ингредиента — name и amount_g. "
+            "meal_type должен быть только breakfast, lunch, dinner или snack, "
+            "amount_g — положительное число. JSON должен быть синтаксически верным. "
+            f"Верни ровно {request.days} дней с номерами от 1 до {request.days}. "
             "Не выдумывай стоимость и КБЖУ: сервер рассчитает их сам. "
             f"Пожелания по продуктам: {', '.join(request.preferred_products) or 'нет'}. "
             "По возможности включи их, если это не нарушает запреты и бюджет. "
@@ -194,6 +201,7 @@ class GigaChatProvider:
 
         client = make_client(selected_model)
         last_error: Exception | None = None
+        correction = ""
         for attempt in range(2):
             try:
                 response = client.chat(
@@ -204,7 +212,8 @@ class GigaChatProvider:
                                 role=MessagesRole.USER,
                                 content=json.dumps(
                                     request.model_dump(mode="json"), ensure_ascii=False
-                                ),
+                                )
+                                + correction,
                             ),
                         ]
                     )
@@ -224,6 +233,31 @@ class GigaChatProvider:
                 )
             except Exception as exc:
                 last_error = exc
+                if isinstance(exc, ValidationError):
+                    fields = ", ".join(
+                        ".".join(str(part) for part in error["loc"]) + ":" + error["type"]
+                        for error in exc.errors(include_input=False, include_url=False)[:5]
+                    )
+                    correction = (
+                        "\nПредыдущий ответ не прошёл проверку схемы: " + fields + ". "
+                        "Составь новый полный JSON со всеми обязательными полями и "
+                        "английскими meal_type."
+                    )
+                elif isinstance(exc, ValueError) and isinstance(exc.__cause__, KeyError):
+                    bad_name = str(exc.__cause__).strip("'")
+                    correction = (
+                        "\nПредыдущий ответ отклонён: продукт "
+                        + json.dumps(bad_name, ensure_ascii=False)
+                        + " отсутствует в разрешённом каталоге. Составь новый полный "
+                        "JSON, используя только точные названия из системного списка."
+                    )
+                elif isinstance(exc, json.JSONDecodeError):
+                    correction = (
+                        "\nПредыдущий ответ был невалидным JSON. Составь новый полный "
+                        "JSON без Markdown, комментариев и текста до или после объекта."
+                    )
+                else:
+                    correction = ""
                 logger.warning(
                     "provider_attempt_failed model=%s error_type=%s cause_type=%s cause=%s",
                     selected_model,

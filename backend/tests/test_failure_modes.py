@@ -113,3 +113,40 @@ def test_gigachat_failure_falls_back_to_cheaper_model(monkeypatch: pytest.Monkey
     assert models_seen == ["GigaChat-2-Pro", "GigaChat-2"]
     assert result.provider == "gigachat:GigaChat-2"
     assert result.retry_count == 1
+
+
+def test_gigachat_corrects_unknown_product_on_fallback(monkeypatch: pytest.MonkeyPatch) -> None:
+    corrections: list[str] = []
+
+    class FakeGigaChat:
+        def __init__(self, *, model: str, **kwargs: object) -> None:
+            self.model = model
+
+        def chat(self, message: dict) -> SimpleNamespace:
+            if self.model == "GigaChat-2-Pro":
+                days = demo_days(1)
+                days[0]["meals"][0]["ingredients"][0]["name"] = "творог"
+            else:
+                corrections.append(message["messages"][1]["content"])
+                days = demo_days(1)
+            content = json.dumps({"days": days}, ensure_ascii=False)
+            return SimpleNamespace(
+                choices=[SimpleNamespace(message=SimpleNamespace(content=content))]
+            )
+
+    fake_package = ModuleType("gigachat")
+    fake_package.GigaChat = FakeGigaChat
+    fake_models = ModuleType("gigachat.models")
+    fake_models.Chat = lambda **kwargs: kwargs
+    fake_models.Messages = lambda **kwargs: kwargs
+    fake_models.MessagesRole = SimpleNamespace(SYSTEM="system", USER="user")
+    monkeypatch.setitem(sys.modules, "gigachat", fake_package)
+    monkeypatch.setitem(sys.modules, "gigachat.models", fake_models)
+    monkeypatch.setenv("GIGACHAT_CREDENTIALS", "test-only")
+    monkeypatch.setenv("GIGACHAT_MODEL", "GigaChat-2-Pro")
+    monkeypatch.setenv("GIGACHAT_FALLBACK_MODEL", "GigaChat-2")
+
+    result = GigaChatProvider().generate(MealPlanRequest.model_validate(REQUEST), "request-2")
+    assert result.retry_count == 1
+    assert result.provider == "gigachat:GigaChat-2"
+    assert corrections and '"творог" отсутствует' in corrections[0]
