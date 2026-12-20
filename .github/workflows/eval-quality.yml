@@ -2,8 +2,10 @@ name: Quality eval checks
 on:
   push:
     branches:
-      - lab3_quality-safety_prototype
+      - main
   pull_request:
+    branches:
+      - main
   workflow_dispatch:
 
 jobs:
@@ -15,13 +17,41 @@ jobs:
         with:
           python-version: '3.12'
       - name: Install test dependencies
-        run: python -m pip install pytest
-      - name: Run offline eval tests
-        run: python -m pytest -q backend/tests/evals/test_eval_runner.py backend/tests/evals/test_analysis.py backend/tests/evals/test_golden_v2.py
-      - name: Enforce baseline threshold on committed snapshot
+        run: python -m pip install -e './backend[dev]'
+      - name: Check offline eval tooling and current API safety regressions
         run: |
-          python -m backend.tests.evals.analyze_results --gate --min-response-rate 0.95 --min-structured-rate 0.95
+          python -m pytest -q \
+            backend/tests/evals/test_eval_runner.py \
+            backend/tests/evals/test_analysis.py \
+            backend/tests/evals/test_golden_v2.py \
+            backend/tests/test_meal_plans.py \
+            backend/tests/test_quality_security.py \
+            backend/tests/test_quota.py
+      - name: Report historical model baseline
+        run: |
+          python -m backend.tests.evals.analyze_results \
+            --output "$RUNNER_TEMP/historical-baseline.json"
+          python - <<'PY'
+          import json
+          import os
+          from pathlib import Path
 
-  # Live GigaChat eval is a separate protected workflow step to add once
-  # GitHub secrets and the AI Engineer environment are configured.
-  # Offline snapshot gate intentionally FAILS on current baseline (13/44).
+          report = json.loads((Path(os.environ['RUNNER_TEMP']) / 'historical-baseline.json').read_text())
+          lines = [
+              '## Historical model baseline (not a release eval)',
+              '',
+              f"Received: {report['received']}/{report['total']}; "
+              f"structured: {report['structured_valid']}/{report['total']}.",
+              f"Validation errors: {report['validation_error_cases']}.",
+              '',
+              '**The 95% model-quality target is not met by this historical run.**',
+              'This workflow gates current API safety regressions, not semantic model quality.',
+              'A new integrated live eval and human review are required for quality acceptance.',
+          ]
+          with open(os.environ['GITHUB_STEP_SUMMARY'], 'a', encoding='utf-8') as output:
+              output.write('\n'.join(lines) + '\n')
+          PY
+      - uses: actions/upload-artifact@v4
+        with:
+          name: historical-model-baseline
+          path: ${{ runner.temp }}/historical-baseline.json

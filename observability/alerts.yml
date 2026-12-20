@@ -1,0 +1,16 @@
+groups:
+  - name: meal-planner
+    rules:
+      - alert: ElevatedTokenReservations
+        expr: increase(meal_planner_tokens_reserved_total[1h]) > 12000
+        for: 5m
+        labels:
+          severity: warning
+        annotations:
+          summary: "Token reservations exceeded 12000 in one hour"
+      - alert: GenerationQuotaRejected
+        expr: increase(meal_planner_quota_rejections_total[5m]) > 0
+        labels:
+          severity: warning
+        annotations:
+          summary: "Daily generation quota was reached"

@@ -1,0 +1,378 @@
+{
+  "start_utc": "2026-12-10T22:08:30.248465+00:00",
+  "end_utc": "2026-12-10T22:09:35.396873+00:00",
+  "summary": {
+    "/health": {
+      "checks": 30,
+      "successful": 30,
+      "p95_client_s": 0.263
+    },
+    "/api/v1/meal-plans": {
+      "checks": 30,
+      "successful": 30,
+      "p95_client_s": 0.141
+    }
+  },
+  "samples": [
+    {
+      "at_utc": "2026-12-10T22:08:30.248465+00:00",
+      "path": "/health",
+      "status": 200,
+      "latency_s": 0.223
+    },
+    {
+      "at_utc": "2026-12-10T22:08:30.248465+00:00",
+      "path": "/api/v1/meal-plans",
+      "status": 200,
+      "latency_s": 0.141
+    },
+    {
+      "at_utc": "2026-12-10T22:08:32.613176+00:00",
+      "path": "/health",
+      "status": 200,
+      "latency_s": 0.104
+    },
+    {
+      "at_utc": "2026-12-10T22:08:32.613176+00:00",
+      "path": "/api/v1/meal-plans",
+      "status": 200,
+      "latency_s": 0.101
+    },
+    {
+      "at_utc": "2026-12-10T22:08:34.818091+00:00",
+      "path": "/health",
+      "status": 200,
+      "latency_s": 0.097
+    },
+    {
+      "at_utc": "2026-12-10T22:08:34.818091+00:00",
+      "path": "/api/v1/meal-plans",
+      "status": 200,
+      "latency_s": 0.099
+    },
+    {
+      "at_utc": "2026-12-10T22:08:37.014333+00:00",
+      "path": "/health",
+      "status": 200,
+      "latency_s": 0.399
+    },
+    {
+      "at_utc": "2026-12-10T22:08:37.014333+00:00",
+      "path": "/api/v1/meal-plans",
+      "status": 200,
+      "latency_s": 0.11
+    },
+    {
+      "at_utc": "2026-12-10T22:08:39.523361+00:00",
+      "path": "/health",
+      "status": 200,
+      "latency_s": 0.138
+    },
+    {
+      "at_utc": "2026-12-10T22:08:39.523361+00:00",
+      "path": "/api/v1/meal-plans",
+      "status": 200,
+      "latency_s": 0.11
+    },
+    {
+      "at_utc": "2026-12-10T22:08:41.771716+00:00",
+      "path": "/health",
+      "status": 200,
+      "latency_s": 0.094
+    },
+    {
+      "at_utc": "2026-12-10T22:08:41.771716+00:00",
+      "path": "/api/v1/meal-plans",
+      "status": 200,
+      "latency_s": 0.106
+    },
+    {
+      "at_utc": "2026-12-10T22:08:43.971925+00:00",
+      "path": "/health",
+      "status": 200,
+      "latency_s": 0.097
+    },
+    {
+      "at_utc": "2026-12-10T22:08:43.971925+00:00",
+      "path": "/api/v1/meal-plans",
+      "status": 200,
+      "latency_s": 0.104
+    },
+    {
+      "at_utc": "2026-12-10T22:08:46.173080+00:00",
+      "path": "/health",
+      "status": 200,
+      "latency_s": 0.149
+    },
+    {
+      "at_utc": "2026-12-10T22:08:46.173080+00:00",
+      "path": "/api/v1/meal-plans",
+      "status": 200,
+      "latency_s": 0.112
+    },
+    {
+      "at_utc": "2026-12-10T22:08:48.433675+00:00",
+      "path": "/health",
+      "status": 200,
+      "latency_s": 0.243
+    },
+    {
+      "at_utc": "2026-12-10T22:08:48.433675+00:00",
+      "path": "/api/v1/meal-plans",
+      "status": 200,
+      "latency_s": 0.116
+    },
+    {
+      "at_utc": "2026-12-10T22:08:50.792972+00:00",
+      "path": "/health",
+      "status": 200,
+      "latency_s": 0.111
+    },
+    {
+      "at_utc": "2026-12-10T22:08:50.792972+00:00",
+      "path": "/api/v1/meal-plans",
+      "status": 200,
+      "latency_s": 0.138
+    },
+    {
+      "at_utc": "2026-12-10T22:08:53.041933+00:00",
+      "path": "/health",
+      "status": 200,
+      "latency_s": 0.093
+    },
+    {
+      "at_utc": "2026-12-10T22:08:53.041933+00:00",
+      "path": "/api/v1/meal-plans",
+      "status": 200,
+      "latency_s": 0.167
+    },
+    {
+      "at_utc": "2026-12-10T22:08:55.302856+00:00",
+      "path": "/health",
+      "status": 200,
+      "latency_s": 0.106
+    },
+    {
+      "at_utc": "2026-12-10T22:08:55.302856+00:00",
+      "path": "/api/v1/meal-plans",
+      "status": 200,
+      "latency_s": 0.107
+    },
+    {
+      "at_utc": "2026-12-10T22:08:57.516252+00:00",
+      "path": "/health",
+      "status": 200,
+      "latency_s": 0.103
+    },
+    {
+      "at_utc": "2026-12-10T22:08:57.516252+00:00",
+      "path": "/api/v1/meal-plans",
+      "status": 200,
+      "latency_s": 0.103
+    },
+    {
+      "at_utc": "2026-12-10T22:08:59.723119+00:00",
+      "path": "/health",
+      "status": 200,
+      "latency_s": 0.12
+    },
+    {
+      "at_utc": "2026-12-10T22:08:59.723119+00:00",
+      "path": "/api/v1/meal-plans",
+      "status": 200,
+      "latency_s": 0.101
+    },
+    {
+      "at_utc": "2026-12-10T22:09:01.944773+00:00",
+      "path": "/health",
+      "status": 200,
+      "latency_s": 0.143
+    },
+    {
+      "at_utc": "2026-12-10T22:09:01.944773+00:00",
+      "path": "/api/v1/meal-plans",
+      "status": 200,
+      "latency_s": 0.121
+    },
+    {
+      "at_utc": "2026-12-10T22:09:04.208415+00:00",
+      "path": "/health",
+      "status": 200,
+      "latency_s": 0.132
+    },
+    {
+      "at_utc": "2026-12-10T22:09:04.208415+00:00",
+      "path": "/api/v1/meal-plans",
+      "status": 200,
+      "latency_s": 0.106
+    },
+    {
+      "at_utc": "2026-12-10T22:09:06.445979+00:00",
+      "path": "/health",
+      "status": 200,
+      "latency_s": 0.146
+    },
+    {
+      "at_utc": "2026-12-10T22:09:06.445979+00:00",
+      "path": "/api/v1/meal-plans",
+      "status": 200,
+      "latency_s": 0.106
+    },
+    {
+      "at_utc": "2026-12-10T22:09:08.698701+00:00",
+      "path": "/health",
+      "status": 200,
+      "latency_s": 0.157
+    },
+    {
+      "at_utc": "2026-12-10T22:09:08.698701+00:00",
+      "path": "/api/v1/meal-plans",
+      "status": 200,
+      "latency_s": 0.102
+    },
+    {
+      "at_utc": "2026-12-10T22:09:10.958380+00:00",
+      "path": "/health",
+      "status": 200,
+      "latency_s": 0.105
+    },
+    {
+      "at_utc": "2026-12-10T22:09:10.958380+00:00",
+      "path": "/api/v1/meal-plans",
+      "status": 200,
+      "latency_s": 0.1
+    },
+    {
+      "at_utc": "2026-12-10T22:09:13.164473+00:00",
+      "path": "/health",
+      "status": 200,
+      "latency_s": 0.109
+    },
+    {
+      "at_utc": "2026-12-10T22:09:13.164473+00:00",
+      "path": "/api/v1/meal-plans",
+      "status": 200,
+      "latency_s": 0.123
+    },
+    {
+      "at_utc": "2026-12-10T22:09:15.396390+00:00",
+      "path": "/health",
+      "status": 200,
+      "latency_s": 0.096
+    },
+    {
+      "at_utc": "2026-12-10T22:09:15.396390+00:00",
+      "path": "/api/v1/meal-plans",
+      "status": 200,
+      "latency_s": 0.098
+    },
+    {
+      "at_utc": "2026-12-10T22:09:17.591367+00:00",
+      "path": "/health",
+      "status": 200,
+      "latency_s": 0.094
+    },
+    {
+      "at_utc": "2026-12-10T22:09:17.591367+00:00",
+      "path": "/api/v1/meal-plans",
+      "status": 200,
+      "latency_s": 0.112
+    },
+    {
+      "at_utc": "2026-12-10T22:09:19.797684+00:00",
+      "path": "/health",
+      "status": 200,
+      "latency_s": 0.095
+    },
+    {
+      "at_utc": "2026-12-10T22:09:19.797684+00:00",
+      "path": "/api/v1/meal-plans",
+      "status": 200,
+      "latency_s": 0.105
+    },
+    {
+      "at_utc": "2026-12-10T22:09:21.997658+00:00",
+      "path": "/health",
+      "status": 200,
+      "latency_s": 0.092
+    },
+    {
+      "at_utc": "2026-12-10T22:09:21.997658+00:00",
+      "path": "/api/v1/meal-plans",
+      "status": 200,
+      "latency_s": 0.1
+    },
+    {
+      "at_utc": "2026-12-10T22:09:24.189828+00:00",
+      "path": "/health",
+      "status": 200,
+      "latency_s": 0.097
+    },
+    {
+      "at_utc": "2026-12-10T22:09:24.189828+00:00",
+      "path": "/api/v1/meal-plans",
+      "status": 200,
+      "latency_s": 0.097
+    },
+    {
+      "at_utc": "2026-12-10T22:09:26.383429+00:00",
+      "path": "/health",
+      "status": 200,
+      "latency_s": 0.097
+    },
+    {
+      "at_utc": "2026-12-10T22:09:26.383429+00:00",
+      "path": "/api/v1/meal-plans",
+      "status": 200,
+      "latency_s": 0.094
+    },
+    {
+      "at_utc": "2026-12-10T22:09:28.574524+00:00",
+      "path": "/health",
+      "status": 200,
+      "latency_s": 0.093
+    },
+    {
+      "at_utc": "2026-12-10T22:09:28.574524+00:00",
+      "path": "/api/v1/meal-plans",
+      "status": 200,
+      "latency_s": 0.135
+    },
+    {
+      "at_utc": "2026-12-10T22:09:30.803284+00:00",
+      "path": "/health",
+      "status": 200,
+      "latency_s": 0.263
+    },
+    {
+      "at_utc": "2026-12-10T22:09:30.803284+00:00",
+      "path": "/api/v1/meal-plans",
+      "status": 200,
+      "latency_s": 0.103
+    },
+    {
+      "at_utc": "2026-12-10T22:09:33.170172+00:00",
+      "path": "/health",
+      "status": 200,
+      "latency_s": 0.128
+    },
+    {
+      "at_utc": "2026-12-10T22:09:33.170172+00:00",
+      "path": "/api/v1/meal-plans",
+      "status": 200,
+      "latency_s": 0.098
+    },
+    {
+      "at_utc": "2026-12-10T22:09:35.396873+00:00",
+      "path": "/health",
+      "status": 200,
+      "latency_s": 0.094
+    },
+    {
+      "at_utc": "2026-12-10T22:09:35.396873+00:00",
+      "path": "/api/v1/meal-plans",
+      "status": 200,
+      "latency_s": 0.105
+    }
+  ]
+}
