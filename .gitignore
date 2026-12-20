@@ -22,3 +22,4 @@ ios/
 .idea/
 .vscode/
 .DS_Store
+.demo-credentials.json

@@ -27,6 +27,7 @@
     "format": "prettier --check .",
     "format:fix": "prettier --write .",
     "typecheck": "tsc --noEmit",
+    "test:plan-errors": "node --experimental-strip-types --test tests/*.test.mjs",
     "export:android": "expo export --platform android --output-dir dist",
     "export:web": "expo export --platform web --output-dir dist-web"
   },

@@ -1,0 +1,135 @@
+{
+  "request_id": "9227c76e-70a5-4066-abca-2b7fe0eddc50",
+  "days": [
+    {
+      "day": 1,
+      "meals": [
+        {
+          "name": "Овсянка с яблоком и молоком",
+          "meal_type": "breakfast",
+          "ingredients": [
+            {
+              "name": "Овсяные хлопья",
+              "amount_g": 50.0
+            },
+            {
+              "name": "Яблоко",
+              "amount_g": 100.0
+            },
+            {
+              "name": "Молоко",
+              "amount_g": 150.0
+            }
+          ],
+          "cook_time_min": 10
+        },
+        {
+          "name": "Гречка с куриной грудкой",
+          "meal_type": "lunch",
+          "ingredients": [
+            {
+              "name": "Гречка",
+              "amount_g": 70.0
+            },
+            {
+              "name": "Куриная грудка",
+              "amount_g": 100.0
+            }
+          ],
+          "cook_time_min": 20
+        },
+        {
+          "name": "Фасоль с помидором и морковью",
+          "meal_type": "dinner",
+          "ingredients": [
+            {
+              "name": "Фасоль консервированная",
+              "amount_g": 80.0
+            },
+            {
+              "name": "Помидор",
+              "amount_g": 50.0
+            },
+            {
+              "name": "Морковь",
+              "amount_g": 50.0
+            }
+          ],
+          "cook_time_min": 5
+        },
+        {
+          "name": "Варёное яйцо",
+          "meal_type": "snack",
+          "ingredients": [
+            {
+              "name": "Яйцо",
+              "amount_g": 50.0
+            }
+          ],
+          "cook_time_min": 10
+        }
+      ]
+    }
+  ],
+  "shopping_list": [
+    {
+      "name": "Овсяные хлопья",
+      "amount_g": 50.0,
+      "estimated_cost": 6.5
+    },
+    {
+      "name": "Яблоко",
+      "amount_g": 100.0,
+      "estimated_cost": 15.0
+    },
+    {
+      "name": "Молоко",
+      "amount_g": 150.0,
+      "estimated_cost": 14.25
+    },
+    {
+      "name": "Гречка",
+      "amount_g": 70.0,
+      "estimated_cost": 11.2
+    },
+    {
+      "name": "Куриная грудка",
+      "amount_g": 100.0,
+      "estimated_cost": 41.0
+    },
+    {
+      "name": "Фасоль консервированная",
+      "amount_g": 80.0,
+      "estimated_cost": 17.6
+    },
+    {
+      "name": "Помидор",
+      "amount_g": 50.0,
+      "estimated_cost": 11.5
+    },
+    {
+      "name": "Морковь",
+      "amount_g": 50.0,
+      "estimated_cost": 3.5
+    },
+    {
+      "name": "Яйцо",
+      "amount_g": 50.0,
+      "estimated_cost": 7.0
+    }
+  ],
+  "totals": {
+    "cost": 127.55,
+    "currency": "RUB",
+    "calories": 865.8,
+    "protein_g": 63.38,
+    "fat_g": 19.25,
+    "carbs_g": 105.64,
+    "target_calories_per_day": 2340.0
+  },
+  "validation": {
+    "schema_valid": true,
+    "constraints_valid": true,
+    "retry_count": 0
+  }
+}
