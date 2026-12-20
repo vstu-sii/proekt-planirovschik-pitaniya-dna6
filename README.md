@@ -207,15 +207,21 @@ ERD находится в [`docs/data/erd.puml`](docs/data/erd.puml). Ей со�
 
 ## Деплой
 
-Backend первой версии уже развёрнут на Render. После деплоя Lab 3 этот же адрес должен
-обслуживать настоящий API, а URL web-клиента будет добавлен в таблицу.
+Публичный web-клиент лабораторной 5 работает на Render. Он использует API с настоящим
+GigaChat и PostgreSQL. Ветка развёртывания — `lab5-delivery-testing`; в `main` она пока
+не влита по решению команды. Зарегистрироваться и составить план можно через web-адрес.
 
 | Компонент | Публичный URL |
 |---|---|
-| API | https://meal-planner-dna6-api.onrender.com |
-| Swagger UI | https://meal-planner-dna6-api.onrender.com/docs |
-| Health check | https://meal-planner-dna6-api.onrender.com/health |
-| Web-прототип лабораторной 5 (staging, demo-модель) | https://meal-planner-dna6-web-lab5.onrender.com/ |
+| Приложение для пользователей | https://meal-planner-dna6-web.onrender.com/ |
+| API (в URL сохранилось прежнее имя сервиса) | https://meal-planner-dna6-api-staging.onrender.com/ |
+| Swagger UI | https://meal-planner-dna6-api-staging.onrender.com/docs |
+| Health check | https://meal-planner-dna6-api-staging.onrender.com/health |
+
+Старый адрес `meal-planner-dna6-api.onrender.com` относится к версии лабораторной 3
+и не используется приложением: его PostgreSQL истёк. Текущая бесплатная БД Render
+истекает 9 января 2027 года; до этой даты потребуется продлить или заменить её,
+чтобы пользовательские данные сохранились.
 
 Полная инструкция для backend, PostgreSQL и Static Site находится в
 [`docs/deployment.md`](docs/deployment.md).
