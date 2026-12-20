@@ -16,6 +16,7 @@ import {
   planFailureFromResponse,
   PlanRequestError,
 } from './planErrors'
+import { ingredientLabel, mealTitle } from './mealPresentation'
 
 type Screen =
   'auth' | 'profile' | 'pantry' | 'loading' | 'plan' | 'shopping' | 'error'
@@ -564,11 +565,21 @@ function PlanScreen({
                 <Text style={styles.mealType}>
                   {mealTypes[meal.meal_type] ?? meal.meal_type}
                 </Text>
-                <Text style={styles.mealName}>{meal.name}</Text>
+                <Text style={styles.mealName}>{mealTitle(meal)}</Text>
                 <Text style={styles.mealMeta}>
                   {meal.ingredients.length} ингредиента · {meal.cook_time_min}{' '}
                   мин
                 </Text>
+                <View style={styles.mealIngredients}>
+                  {meal.ingredients.map((ingredient, ingredientIndex) => (
+                    <Text
+                      key={`${ingredient.name}-${ingredientIndex}`}
+                      style={styles.mealIngredient}
+                    >
+                      {ingredientLabel(ingredient)}
+                    </Text>
+                  ))}
+                </View>
               </View>
             </View>
           ))}
@@ -1283,6 +1294,8 @@ const styles = StyleSheet.create({
     fontWeight: '800',
   },
   mealMeta: { marginTop: 5, color: colors.muted, fontSize: 12 },
+  mealIngredients: { marginTop: 9, gap: 3 },
+  mealIngredient: { color: colors.muted, fontSize: 13 },
   dayTitle: {
     marginVertical: 12,
     color: colors.ink,
