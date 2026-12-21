@@ -6,6 +6,7 @@
 
 ### Ссылки на видеодемонстрацию
 
+- [Скачать MP4 из репозитория](video-demo/video-demo.mp4)
 - [Google Диск](https://drive.google.com/file/d/1LJIuPd2hlQjuDUY9VEeIOk6MRTnL1HMo/view?usp=sharing)
 - [Яндекс Диск](https://disk.yandex.ru/i/M0Z0piZDucg1SQ)
 
@@ -15,7 +16,7 @@
 | --- | --- |
 | Окружение | Production |
 | Приложение | [Планировщик питания](https://meal-planner-dna6-web.onrender.com/) |
-| Продолжительность | 02:02 |
+| Продолжительность | 02:02,5 |
 | Дата записи | 20.12.2026 |
 | Версия приложения | [`4230e17`](https://github.com/vstu-sii/proekt-planirovschik-pitaniya-dna6/commit/4230e1793e577d29e8f46a307ae94d57b7111bc9) |
 
