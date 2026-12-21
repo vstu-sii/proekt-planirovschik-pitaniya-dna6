@@ -1,0 +1,60 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="900" viewBox="0 0 1600 900">
+<defs>
+  <marker id="arrow" markerWidth="12" markerHeight="12" refX="9" refY="6" orient="auto"><path d="M0,0 L12,6 L0,12 z" fill="#526579"/></marker>
+  <marker id="arrowRed" markerWidth="12" markerHeight="12" refX="9" refY="6" orient="auto"><path d="M0,0 L12,6 L0,12 z" fill="#b45353"/></marker>
+  <style>
+    .h{font:700 34px Arial,sans-serif;fill:#15283c}.sub{font:20px Arial,sans-serif;fill:#536579}
+    .box{fill:#f4f7fa;stroke:#9aabbb;stroke-width:2;rx:20}.box2{fill:#eaf2f8;stroke:#55748f;stroke-width:2;rx:20}
+    .head{font:700 22px Arial,sans-serif;fill:#19344d}.txt{font:18px Arial,sans-serif;fill:#34495e}
+    .small{font:16px Arial,sans-serif;fill:#5c6e7f}.line{stroke:#526579;stroke-width:4;fill:none;marker-end:url(#arrow)}
+    .err{fill:#fff4f2;stroke:#be7771;stroke-width:2;rx:18}.errtxt{font:17px Arial,sans-serif;fill:#8b3834}
+    .eval{fill:#f6f5ee;stroke:#b7a56f;stroke-width:2;stroke-dasharray:8 6;rx:18}
+  </style>
+</defs>
+<rect width="1600" height="900" fill="#ffffff"/>
+<text x="80" y="72" class="h">Как работает AI в «Планировщике питания»</text>
+<text x="80" y="112" class="sub">От пользовательских параметров до проверенного JSON-ответа — без «магии»</text>
+
+<rect x="70" y="190" width="205" height="205" class="box"/>
+<text x="95" y="235" class="head">1. Запрос</text>
+<text x="95" y="275" class="txt">Цель и профиль</text><text x="95" y="305" class="txt">Бюджет и КБЖУ</text><text x="95" y="335" class="txt">Запасы и запреты</text><text x="95" y="365" class="small">1–14 дней</text>
+
+<path d="M275 292 H325" class="line"/>
+<rect x="330" y="190" width="220" height="205" class="box2"/>
+<text x="355" y="235" class="head">2. API + схема</text>
+<text x="355" y="275" class="txt">FastAPI</text><text x="355" y="305" class="txt">Pydantic проверяет</text><text x="355" y="335" class="txt">типы и диапазоны</text><text x="355" y="365" class="small">ошибка входа → 422</text>
+
+<path d="M550 292 H600" class="line"/>
+<rect x="605" y="190" width="230" height="205" class="box"/>
+<text x="630" y="235" class="head">3. Подготовка</text>
+<text x="630" y="275" class="txt">Сборка промпта</text><text x="630" y="305" class="txt">Правила и JSON-формат</text><text x="630" y="335" class="txt">Данные — не инструкции</text><text x="630" y="365" class="small">профиль full</text>
+
+<path d="M835 292 H885" class="line"/>
+<rect x="890" y="190" width="220" height="205" class="box2"/>
+<text x="915" y="235" class="head">4. GigaChat</text>
+<text x="915" y="275" class="txt">GigaChat-2</text><text x="915" y="305" class="txt">Официальный SDK</text><text x="915" y="335" class="txt">Возвращает черновик</text><text x="915" y="365" class="small">тайм-аут 30 с по умолчанию</text>
+
+<path d="M1110 292 H1160" class="line"/>
+<rect x="1165" y="190" width="205" height="205" class="box"/>
+<text x="1190" y="235" class="head">5. Проверка</text>
+<text x="1190" y="275" class="txt">JSON и Pydantic</text><text x="1190" y="305" class="txt">Дни, бюджет, время</text><text x="1190" y="335" class="txt">Исключённые продукты</text><text x="1190" y="365" class="small">1 исправляющая попытка</text>
+
+<path d="M1370 292 H1418" class="line"/>
+<rect x="1422" y="190" width="130" height="205" class="box2"/>
+<text x="1440" y="235" class="head">6. Ответ</text><text x="1440" y="275" class="txt">План</text><text x="1440" y="305" class="txt">Покупки</text><text x="1440" y="335" class="txt">Итоги</text><text x="1440" y="365" class="small">JSON</text>
+
+<path d="M1270 395 V470 H1040" class="line"/>
+<rect x="720" y="445" width="320" height="95" class="err"/>
+<text x="745" y="480" class="errtxt">Если ответ не проходит проверку</text>
+<text x="745" y="510" class="errtxt">→ исправляющий запрос; затем 502</text>
+<path d="M990 445 V420 H1000 V395" class="line"/>
+<rect x="1090" y="445" width="330" height="95" class="err"/>
+<text x="1115" y="480" class="errtxt">Если провайдер недоступен</text>
+<text x="1115" y="510" class="errtxt">→ 503 / 502 / 504, ручной Plan B</text>
+
+<rect x="80" y="625" width="1440" height="155" class="eval"/>
+<text x="110" y="670" class="head">Отдельный контур оценки Golden Dataset</text>
+<text x="110" y="710" class="txt">44 проверочных сценария → GigaChatBaseline → проверка оболочки JSON {"answer": ...} / {"days": ...} → метрики и latency.</text>
+<text x="110" y="750" class="small">Это отдельный evaluation adapter: его structured_valid не равен полной проверке API-контракта MealPlanResponse и не является семантической оценкой качества.</text>
+<text x="80" y="845" class="small">Источник: backend/app/ai/service.py, provider.py, baseline.py, schemas.py; backend/tests/evals/evaluate.py</text>
+</svg>

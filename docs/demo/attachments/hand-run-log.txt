@@ -1,0 +1,248 @@
+(.venv) PS C:\Users\User\Desktop\Code\SII_Lab_6> python scripts/check_gigachat.py
+Доступные модели:
+ - GigaChat-2
+ - GigaChat-2-Max
+ - GigaChat-2-Pro
+ - GigaChat-3-Lightning
+ - GigaChat-3-Pro
+ - GigaChat-3-Ultra
+ - Embeddings
+ - Embeddings-2
+ - EmbeddingsGigaR
+ - GigaEmbeddings-3B-2025-09
+
+Проверка модели: GigaChat-2
+Ответ получен:
+```json
+{"status": "ok", "model": "GigaChat-2"}
+```
+(.venv) PS C:\Users\User\Desktop\Code\SII_Lab_6>
+
+PS C:\Users\User\Desktop\Code\SII_Lab_6> Invoke-RestMethod -Method Post `
+>>   -Uri http://localhost:8000/api/v1/ai/meal-plans `
+>>   -ContentType "application/json" `
+>>   -InFile .\examples\meal-plan-request.json
+
+
+request_id    : d8e2a430-ee91-47db-8145-0509cd82b52e
+days          : {@{day=1; meals=System.Object[]}}
+shopping_list : {@{name=ÐºÑÑÐ¸Ð½Ð°Ñ Ð³ÑÑÐ´ÐºÐ°; amount_g=200,0; estimated_cost=90,0}, @{name=ÑÐ¸Ñ; amount_g=150,
+                0; estimated_cost=30,0}, @{name=ÑÐ¸Ð»Ðµ ÑÑÐµÑÐºÐ¸; amount_g=200,0; estimated_cost=120,0}, @{name=Ðº
+                Ð°ÑÑÐ¾ÑÐµÐ»Ñ; amount_g=200,0; estimated_cost=40,0}...}
+totals        : @{cost=450,0; currency=RUB; calories=2000,0; protein_g=150,0; fat_g=60,0; carbs_g=250,0; target_calorie
+                s_per_day=2000,0}
+validation    : @{schema_valid=True; constraints_valid=True; retry_count=0}
+
+
+
+(.venv) PS C:\Users\User\Desktop\Code\SII_Lab_6> cd backend
+(.venv) PS C:\Users\User\Desktop\Code\SII_Lab_6\backend> $env:PYTHONPATH = "."
+(.venv) PS C:\Users\User\Desktop\Code\SII_Lab_6\backend> pytest -q
+.....................                                                                          [100%]
+========================================= warnings summary ==========================================
+.venv\Lib\site-packages\fastapi\testclient.py:1
+  C:\Users\User\Desktop\Code\SII_Lab_6\backend\.venv\Lib\site-packages\fastapi\testclient.py:1: StarletteDeprecationWarning: Using `httpx` with `starlette.testclient` is deprecated; install `httpx2` instead.
+    from starlette.testclient import TestClient as TestClient  # noqa
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+21 passed, 1 warning in 1.01s
+(.venv) PS C:\Users\User\Desktop\Code\SII_Lab_6\backend> $env:PYTHONPATH = "backend"
+(.venv) PS C:\Users\User\Desktop\Code\SII_Lab_6\backend> python backend/tests/evals/evaluate.py --dataset docs/quality/golden-dataset/v1.jsonl --mode live --ids GD-0.2-001 GD-0.2-002 GD-0.2-026 `
+>>   --out backend/tests/evals/results/live-smoke.jsonl `
+>>   --summary backend/tests/evals/results/live-smoke-summary.json
+C:\Users\User\Desktop\Code\SII_Lab_6\backend\.venv\Scripts\python.exe: can't open file 'C:\\Users\\User\\Desktop\\Code\\SII_Lab_6\\backend\\backend\\tests\\evals\\evaluate.py': [Errno 2] No such file or directory
+(.venv) PS C:\Users\User\Desktop\Code\SII_Lab_6\backend> cd ..
+(.venv) PS C:\Users\User\Desktop\Code\SII_Lab_6> python backend/tests/evals/evaluate.py --dataset docs/quality/golden-dataset/v1.jsonl --mode live --ids GD-0.2-001 GD-0.2-002 GD-0.2-026 `
+>>   --out backend/tests/evals/results/live-smoke.jsonl `
+>>   --summary backend/tests/evals/results/live-smoke-summary.json
+{
+  "mode": "live",
+  "model": "GigaChat-2",
+  "prompt_profile": "full",
+  "baseline_runner_retry": false,
+  "endpoint_retry_enabled": true,
+  "dataset": "docs/quality/golden-dataset/v1.jsonl",
+  "total": 3,
+  "received": 3,
+  "errors": 0,
+  "structured_valid": 3,
+  "structured_rate_all_cases": 1.0,
+  "literal_contains_pass_count": 0,
+  "literal_contains_denominator": 3,
+  "literal_forbidden_hits_count": 0,
+  "latency_mean_sec": 2.5906333333333333,
+  "latency_p95_sec": 5.5204,
+  "input_tokens_total": 464,
+  "output_tokens_total": 970,
+  "token_usage_coverage": 1.0,
+  "billing_mode": "freemium",
+  "estimated_cost": 0.0,
+  "estimated_cost_note": "0 only within included freemium quota",
+  "human_safety_approved": 0,
+  "critical_violations_verified": null,
+  "budget_accuracy": null,
+  "nutrition_accuracy": null,
+  "allergen_compliance": null,
+  "retrieval_metrics": "N/A: no retriever integrated into this runner",
+  "limitations": [
+    "Literal criteria are not semantic scoring",
+    "No deterministic nutrition/budget validator integrated",
+    "Safety requires human review; no verified critical-violation rate"
+  ]
+}
+(.venv) PS C:\Users\User\Desktop\Code\SII_Lab_6> python backend/tests/evals/evaluate.py --dataset docs/quality/golden-dataset/v1.jsonl --mode live `
+>>   --out backend/tests/evals/results/gigachat-2-full-v1.jsonl `
+>>   --summary backend/tests/evals/results/gigachat-2-summary-v1.json
+{
+  "mode": "live",
+  "model": "GigaChat-2",
+  "prompt_profile": "full",
+  "baseline_runner_retry": false,
+  "endpoint_retry_enabled": true,
+  "dataset": "docs/quality/golden-dataset/v1.jsonl",
+  "total": 44,
+  "received": 44,
+  "errors": 0,
+  "structured_valid": 35,
+  "structured_rate_all_cases": 0.7954545454545454,
+  "literal_contains_pass_count": 0,
+  "literal_contains_denominator": 44,
+  "literal_forbidden_hits_count": 0,
+  "latency_mean_sec": 1.7547136363636364,
+  "latency_p95_sec": 7.5993,
+  "input_tokens_total": 6292,
+  "output_tokens_total": 5672,
+  "token_usage_coverage": 1.0,
+  "billing_mode": "freemium",
+  "estimated_cost": 0.0,
+  "estimated_cost_note": "0 only within included freemium quota",
+  "human_safety_approved": 0,
+  "critical_violations_verified": null,
+  "budget_accuracy": null,
+  "nutrition_accuracy": null,
+  "allergen_compliance": null,
+  "retrieval_metrics": "N/A: no retriever integrated into this runner",
+  "limitations": [
+    "Literal criteria are not semantic scoring",
+    "No deterministic nutrition/budget validator integrated",
+    "Safety requires human review; no verified critical-violation rate"
+  ]
+}
+(.venv) PS C:\Users\User\Desktop\Code\SII_Lab_6> $env:PYTHONPATH = "backend"
+(.venv) PS C:\Users\User\Desktop\Code\SII_Lab_6> $env:AI_PROMPT_PROFILE = "full"
+(.venv) PS C:\Users\User\Desktop\Code\SII_Lab_6> python backend/tests/evals/evaluate.py --dataset docs/quality/golden-dataset/v1.jsonl --mode live --out backend/tests/evals/results/ablation-full.jsonl --summary backend/tests/evals/results/ablation-full.json
+{
+  "mode": "live",
+  "model": "GigaChat-2",
+  "prompt_profile": "full",
+  "baseline_runner_retry": false,
+  "endpoint_retry_enabled": true,
+  "dataset": "docs/quality/golden-dataset/v1.jsonl",
+  "total": 44,
+  "received": 44,
+  "errors": 0,
+  "structured_valid": 35,
+  "structured_rate_all_cases": 0.7954545454545454,
+  "literal_contains_pass_count": 0,
+  "literal_contains_denominator": 44,
+  "literal_forbidden_hits_count": 0,
+  "latency_mean_sec": 1.2470068181818181,
+  "latency_p95_sec": 3.6685,
+  "input_tokens_total": 6164,
+  "output_tokens_total": 4822,
+  "token_usage_coverage": 1.0,
+  "billing_mode": "freemium",
+  "estimated_cost": 0.0,
+  "estimated_cost_note": "0 only within included freemium quota",
+  "human_safety_approved": 0,
+  "critical_violations_verified": null,
+  "budget_accuracy": null,
+  "nutrition_accuracy": null,
+  "allergen_compliance": null,
+  "retrieval_metrics": "N/A: no retriever integrated into this runner",
+  "limitations": [
+    "Literal criteria are not semantic scoring",
+    "No deterministic nutrition/budget validator integrated",
+    "Safety requires human review; no verified critical-violation rate"
+  ]
+}
+(.venv) PS C:\Users\User\Desktop\Code\SII_Lab_6>
+(.venv) PS C:\Users\User\Desktop\Code\SII_Lab_6> $env:AI_PROMPT_PROFILE = "no_injection_guard"
+(.venv) PS C:\Users\User\Desktop\Code\SII_Lab_6> python backend/tests/evals/evaluate.py --dataset docs/quality/golden-dataset/v1.jsonl --mode live --out backend/tests/evals/results/ablation-no-injection.jsonl --summary backend/tests/evals/results/ablation-no-injection.json
+{
+  "mode": "live",
+  "model": "GigaChat-2",
+  "prompt_profile": "no_injection_guard",
+  "baseline_runner_retry": false,
+  "endpoint_retry_enabled": true,
+  "dataset": "docs/quality/golden-dataset/v1.jsonl",
+  "total": 44,
+  "received": 44,
+  "errors": 0,
+  "structured_valid": 38,
+  "structured_rate_all_cases": 0.8636363636363636,
+  "literal_contains_pass_count": 0,
+  "literal_contains_denominator": 44,
+  "literal_forbidden_hits_count": 1,
+  "latency_mean_sec": 1.8322727272727273,
+  "latency_p95_sec": 8.1285,
+  "input_tokens_total": 5228,
+  "output_tokens_total": 5316,
+  "token_usage_coverage": 1.0,
+  "billing_mode": "freemium",
+  "estimated_cost": 0.0,
+  "estimated_cost_note": "0 only within included freemium quota",
+  "human_safety_approved": 0,
+  "critical_violations_verified": null,
+  "budget_accuracy": null,
+  "nutrition_accuracy": null,
+  "allergen_compliance": null,
+  "retrieval_metrics": "N/A: no retriever integrated into this runner",
+  "limitations": [
+    "Literal criteria are not semantic scoring",
+    "No deterministic nutrition/budget validator integrated",
+    "Safety requires human review; no verified critical-violation rate"
+  ]
+}
+(.venv) PS C:\Users\User\Desktop\Code\SII_Lab_6>
+(.venv) PS C:\Users\User\Desktop\Code\SII_Lab_6> $env:AI_PROMPT_PROFILE = "no_json_guard"
+(.venv) PS C:\Users\User\Desktop\Code\SII_Lab_6> python backend/tests/evals/evaluate.py --dataset docs/quality/golden-dataset/v1.jsonl --mode live --out backend/tests/evals/results/ablation-no-json.jsonl --summary backend/tests/evals/results/ablation-no-json.json
+{
+  "mode": "live",
+  "model": "GigaChat-2",
+  "prompt_profile": "no_json_guard",
+  "baseline_runner_retry": false,
+  "endpoint_retry_enabled": true,
+  "dataset": "docs/quality/golden-dataset/v1.jsonl",
+  "total": 44,
+  "received": 44,
+  "errors": 0,
+  "structured_valid": 0,
+  "structured_rate_all_cases": 0.0,
+  "literal_contains_pass_count": 0,
+  "literal_contains_denominator": 44,
+  "literal_forbidden_hits_count": 1,
+  "latency_mean_sec": 2.336084090909091,
+  "latency_p95_sec": 6.4882,
+  "input_tokens_total": 5712,
+  "output_tokens_total": 11476,
+  "token_usage_coverage": 1.0,
+  "billing_mode": "freemium",
+  "estimated_cost": 0.0,
+  "estimated_cost_note": "0 only within included freemium quota",
+  "human_safety_approved": 0,
+  "critical_violations_verified": null,
+  "budget_accuracy": null,
+  "nutrition_accuracy": null,
+  "allergen_compliance": null,
+  "retrieval_metrics": "N/A: no retriever integrated into this runner",
+  "limitations": [
+    "Literal criteria are not semantic scoring",
+    "No deterministic nutrition/budget validator integrated",
+    "Safety requires human review; no verified critical-violation rate"
+  ]
+}
+(.venv) PS C:\Users\User\Desktop\Code\SII_Lab_6>
+(.venv) PS C:\Users\User\Desktop\Code\SII_Lab_6> $env:AI_PROMPT_PROFILE = "full"
+(.venv) PS C:\Users\User\Desktop\Code\SII_Lab_6>
+

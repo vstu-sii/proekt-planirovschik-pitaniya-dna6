@@ -1,0 +1,32 @@
+{
+  "profile": {
+    "height_cm": 178,
+    "weight_kg": 74
+  },
+  "goal": "поддержание веса",
+  "budget": {
+    "amount": 4500,
+    "currency": "RUB"
+  },
+  "target_calories_per_day": 2000,
+  "days": 1,
+  "restrictions": [],
+  "excluded_products": [
+    "арахис"
+  ],
+  "pantry": [
+    {
+      "name": "гречка",
+      "amount_g": 450
+    },
+    {
+      "name": "яйца",
+      "amount_g": 300
+    },
+    {
+      "name": "фасоль консервированная",
+      "amount_g": 200
+    }
+  ],
+  "max_cook_time_min": 30
+}
