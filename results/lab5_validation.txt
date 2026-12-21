@@ -1,0 +1,13 @@
+Lab 5 final offline validation
+Python runtime: current execution environment
+Command: python -m ml.experiments.lab5_offline_final_eval --dataset tests/v1.json --raw results/lab4_ab.json --review results/safety_review_variants.csv --output results/lab5_offline_final_eval.json --csv results/lab5_offline_final_eval.csv
+Result: 44 unique Golden Dataset cases; 88 logical A/B rows; 97 API attempts incl. retry; 80 successes; 8 failures.
+Backend contract audit: 0/80 successful historical AI outputs compatible with Delivery PR #13 MealPlanResponse contract.
+Golden Dataset references: 0/44 human-approved; all remain pending.
+Safety-critical review: 20 pass, 2 violations, 10 pending variant rows; reviewer identity missing, audit-valid decisions 0.
+Command: python -m ml.experiments.lab5_ablation --requests 100 --output results/lab5_ablation_rerun.json
+Result: cache 100->1 backend calls; 99 hits; 99% reduction in repeated-identical-request fixture; guard fixture 0->1 rejection; JSON contract fixture 0->1 rejection.
+Command: python -m pytest -q tests
+Result: 33 passed, 0 failed.
+Notebook: notebooks/Lab5_Final_Offline_Eval.ipynb executed successfully in this environment.
+Live LLM calls during Lab 5 offline eval: 0. No release tag, integrated endpoint or provider credentials were available.

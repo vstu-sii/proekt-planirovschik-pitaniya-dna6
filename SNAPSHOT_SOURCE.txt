@@ -1,0 +1,5 @@
+Base source: user-provided lab5-ai-engineer-snapshot.zip
+Base archive SHA-256: e5a2aa3a591105c50980116cd7cd96f92413eb1aa76cff689275ffa3be874783
+Base local snapshot commit from supplied evidence: 4405ebbcae342e46fe47523c4b0275dc8b94fd64
+Upstream main recorded in supplied report: aab14ad6bec02b23ef3c927debb85a1ba2fd6572
+This archive contains additional Lab 5 offline evaluation artifacts and tests layered on top of the supplied snapshot. It is not a GitHub commit, not a release tag, and does not include integrated Delivery backend code.

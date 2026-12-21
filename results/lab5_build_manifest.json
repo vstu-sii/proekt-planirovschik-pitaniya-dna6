@@ -1,0 +1,25 @@
+{
+  "source_snapshot_sha256": "e5a2aa3a591105c50980116cd7cd96f92413eb1aa76cff689275ffa3be874783",
+  "upstream_main": "aab14ad6bec02b23ef3c927debb85a1ba2fd6572",
+  "prior_local_snapshot_commit": "4405ebbcae342e46fe47523c4b0275dc8b94fd64",
+  "new_package": "Lab5 AI Engineer updated snapshot; not a GitHub release commit",
+  "tests": {
+    "passed": 33,
+    "failed": 0
+  },
+  "historical_eval": {
+    "unique_cases": 44,
+    "logical_ab_rows": 88,
+    "api_attempts": 97,
+    "successes": 80,
+    "failures": 8,
+    "backend_contract_compatible": 0
+  },
+  "release_tag_eval": "BLOCKED_NOT_RUN",
+  "reason": [
+    "no release tag",
+    "PR #13/#14/#15 not integrated",
+    "no live provider credentials/CA bundle",
+    "AI and backend response contracts mismatch"
+  ]
+}
