@@ -1,0 +1,57 @@
+{
+  "tag": "v0.6.1-demo-delivery",
+  "commit": "4f087c6ce9eef6665ab20b844cf168c0cdd1391f",
+  "source": "git tag worktree",
+  "dataset_sha256": "af12a8a9d6d54db9dee4d3fb173916cc680e1a3835a1a8c2d5c351286f3150e3",
+  "backend_lock_sha256": "c4f7dbc164991ab8da0754606f50a74de8bc6900d87d6b5e1bd1413b0f865dbc",
+  "checked_at": "2026-12-21T12:38:22.532179+00:00",
+  "python": "3.12.10",
+  "mode": "demo",
+  "primary_model": null,
+  "fallback_model": null,
+  "backend": {
+    "exit": 0,
+    "counts": {
+      "pass": 30,
+      "fail": 0,
+      "skip": 0
+    }
+  },
+  "security": {
+    "exit": 1,
+    "counts": {
+      "pass": 10,
+      "fail": 2,
+      "skip": 0
+    },
+    "failed": [
+      "Lab5_Quality_Safety_Final.tests.release_quality.test_release_security::test_provider_error_not_echoed_or_logged",
+      "Lab5_Quality_Safety_Final.tests.release_quality.test_release_security::test_demo_group_restriction_enforced"
+    ]
+  },
+  "golden": {
+    "exit": 1,
+    "summary": {
+      "total": 54,
+      "status_counts": {
+        "blocked": 13,
+        "cut": 27,
+        "pass": 12,
+        "partial": 1,
+        "fail": 1
+      },
+      "native_total": 8,
+      "http_200": 8,
+      "structured_valid": 8,
+      "native_pass": 7,
+      "critical_total": 23,
+      "critical_pass": 8,
+      "p95_sec_all_native": 0.125,
+      "mode": "demo",
+      "live_attacks_passed": 0,
+      "live_attacks_total": 0,
+      "passed": false
+    }
+  },
+  "passed": false
+}
