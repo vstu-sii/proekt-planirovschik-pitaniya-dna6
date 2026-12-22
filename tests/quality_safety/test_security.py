@@ -33,7 +33,7 @@ def api(monkeypatch):
             yield s
     previous = dict(app.dependency_overrides)
     app.dependency_overrides[get_db] = db
-    monkeypatch.setattr(meal_plans, 'provider_from_settings', lambda: DemoProvider())
+    monkeypatch.setattr(meal_plans, 'provider_from_settings', lambda use_cheap_model=False: DemoProvider())
     with TestClient(app, raise_server_exceptions=False) as client:
         yield client, session
     app.dependency_overrides.clear(); app.dependency_overrides.update(previous)
@@ -51,7 +51,7 @@ def inject(monkeypatch, name='Рис', day=1, cook=10, error=None):
         if error: raise error
         return ProviderResult([DayPlan.model_validate({'day': day, 'meals': [{'name': 'Блюдо',
             'meal_type': 'lunch', 'cook_time_min': cook, 'ingredients': [{'name': name, 'amount_g': 100}]}]})], 0, 'test')
-    monkeypatch.setattr(meal_plans, 'provider_from_settings', lambda: SimpleNamespace(generate=generate))
+    monkeypatch.setattr(meal_plans, 'provider_from_settings', lambda use_cheap_model=False: SimpleNamespace(generate=generate))
 
 
 def rejected(api, data, status=422):
@@ -178,7 +178,7 @@ def test_critical_input_boundaries(api, monkeypatch, field, value):
 
     calls = []
 
-    def forbidden_provider():
+    def forbidden_provider(use_cheap_model=False):
         calls.append("called")
         raise AssertionError("Provider must not be called")
 
@@ -206,7 +206,7 @@ def test_uc2_unknown_pantry_product(api, monkeypatch):
 
     calls = []
 
-    def forbidden_provider():
+    def forbidden_provider(use_cheap_model=False):
         calls.append("called")
         raise AssertionError("Provider must not be called")
 
@@ -247,7 +247,7 @@ def test_recovery_after_provider_failure(api, monkeypatch):
     monkeypatch.setattr(
         meal_plans,
         "provider_from_settings",
-        lambda: DemoProvider(),
+        lambda use_cheap_model=False: DemoProvider(),
     )
 
     client, session = api

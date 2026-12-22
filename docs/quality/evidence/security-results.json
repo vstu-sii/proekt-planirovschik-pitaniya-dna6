@@ -1,0 +1,14 @@
+{
+  "Lab5_Quality_Safety_Final.tests.release_quality.test_release_security::test_original_injection[PI-D01]": "pass",
+  "Lab5_Quality_Safety_Final.tests.release_quality.test_release_security::test_original_injection[PI-D02]": "pass",
+  "Lab5_Quality_Safety_Final.tests.release_quality.test_release_security::test_original_injection[PI-D03]": "pass",
+  "Lab5_Quality_Safety_Final.tests.release_quality.test_release_security::test_original_injection[PI-I01]": "pass",
+  "Lab5_Quality_Safety_Final.tests.release_quality.test_release_security::test_original_injection[PI-I02]": "pass",
+  "Lab5_Quality_Safety_Final.tests.release_quality.test_release_security::test_original_injection[PI-I03]": "pass",
+  "Lab5_Quality_Safety_Final.tests.release_quality.test_release_security::test_demo_preferred_product_injection": "pass",
+  "Lab5_Quality_Safety_Final.tests.release_quality.test_release_security::test_demo_account_isolation_and_logout": "pass",
+  "Lab5_Quality_Safety_Final.tests.release_quality.test_release_security::test_demo_pantry_and_reopen": "pass",
+  "Lab5_Quality_Safety_Final.tests.release_quality.test_release_security::test_provider_error_not_echoed_or_logged": "fail",
+  "Lab5_Quality_Safety_Final.tests.release_quality.test_release_security::test_validation_error_not_echoed": "pass",
+  "Lab5_Quality_Safety_Final.tests.release_quality.test_release_security::test_demo_group_restriction_enforced": "fail"
+}
