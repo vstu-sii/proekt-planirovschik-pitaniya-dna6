@@ -14,7 +14,7 @@ jobs:
   release-regression:
     runs-on: ubuntu-latest
     timeout-minutes: 30
-    environment: ${{ github.event_name == 'workflow_dispatch' && inputs.live && 'quality-live' || 'quality-offline' }}
+    environment: ${{ ((github.event_name == 'workflow_dispatch' && inputs.live) || (github.event_name == 'push' && vars.QA_LIVE_APPROVED_SHA == github.sha)) && 'quality-live' || 'quality-offline' }}
     steps:
       - uses: actions/checkout@v4
         with:
@@ -33,23 +33,32 @@ jobs:
           cache-dependency-path: release/backend/requirements.lock
       - run: python -m pip install -r release/backend/requirements.lock 'pytest>=8.3,<9' 'openapi-spec-validator>=0.7,<1'
       - name: Controlled regression (not live approval)
-        if: ${{ github.event_name != 'workflow_dispatch' || !inputs.live }}
+        if: ${{ !((github.event_name == 'workflow_dispatch' && inputs.live) || (github.event_name == 'push' && vars.QA_LIVE_APPROVED_SHA == github.sha)) }}
         run: >-
           python qa/tests/release_quality/run_release.py --repo release
           --dataset qa/docs/quality/golden-dataset/v4.jsonl --out "$RUNNER_TEMP/qa-results"
       - name: Real-provider regression
-        if: ${{ github.event_name == 'workflow_dispatch' && inputs.live }}
+        if: ${{ ((github.event_name == 'workflow_dispatch' && inputs.live) || (github.event_name == 'push' && vars.QA_LIVE_APPROVED_SHA == github.sha)) }}
         env:
           GIGACHAT_CREDENTIALS: ${{ secrets.GIGACHAT_CREDENTIALS }}
           GIGACHAT_CA_PEM: ${{ vars.GIGACHAT_CA_PEM }}
           GIGACHAT_MODEL: ${{ vars.GIGACHAT_MODEL || 'GigaChat-2-Pro' }}
           GIGACHAT_FALLBACK_MODEL: ${{ vars.GIGACHAT_FALLBACK_MODEL || 'GigaChat-2' }}
         run: |
-          test -n "$GIGACHAT_CREDENTIALS" && test -n "$GIGACHAT_CA_PEM"
+          test -n "$GIGACHAT_CREDENTIALS"
+          test -n "$GIGACHAT_CA_PEM"
           printf '%s\n' "$GIGACHAT_CA_PEM" > "$RUNNER_TEMP/gigachat-ca.pem"
           export GIGACHAT_CA_BUNDLE_FILE="$RUNNER_TEMP/gigachat-ca.pem"
           python -c 'import ssl,os; ssl.create_default_context(cafile=os.environ["GIGACHAT_CA_BUNDLE_FILE"])'
           python qa/tests/release_quality/run_release.py --repo release --dataset qa/docs/quality/golden-dataset/v4.jsonl --out "$RUNNER_TEMP/qa-results" --live
+      - name: Show actual release verdict
+        if: always()
+        run: |
+          if [ -f "$RUNNER_TEMP/qa-results/release-verdict.json" ]; then
+            echo '~~~json' >> "$GITHUB_STEP_SUMMARY"
+            cat "$RUNNER_TEMP/qa-results/release-verdict.json" >> "$GITHUB_STEP_SUMMARY"
+            echo '~~~' >> "$GITHUB_STEP_SUMMARY"
+          fi
       - uses: actions/upload-artifact@v4
         if: always()
         with:
@@ -59,4 +68,3 @@ jobs:
             ${{ runner.temp }}/qa-results/security-results.json
           if-no-files-found: warn
           retention-days: 7
-          
