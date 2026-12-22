@@ -3,6 +3,21 @@
 Публичный прототип состоит из backend, PostgreSQL и web-export Expo. В production локальные
 заглушки Compose не публикуются.
 
+## Текущее production-состояние (22 декабря 2026 года)
+
+- Web: <https://meal-planner-dna6-web.onrender.com/>.
+- API: <https://meal-planner-dna6-api-staging.onrender.com/>; `APP_ENV=production`.
+  Слово `staging` осталось только в техническом имени сервиса.
+- Оба сервиса Render работают на коммите `4f087c6ce9eef6665ab20b844cf168c0cdd1391f`,
+  зафиксированном тегом `v1.0.0-course-final` (также `v0.6.1-demo-delivery`).
+- Ветка сервисов: `lab6-delivery-demo`; `Auto Deploy = Off` на время Demo Day.
+  PR и документация в этой ветке могут двигаться, но не попадают в прод без
+  отдельного деплоя. Не включать автодеплой и не деплоить до 22 декабря, 19:00
+  по Волгограду. После этого изменение production — по решению команды.
+- PostgreSQL: `meal-planner-dna6-db-dec2026`, бесплатный план, срок до 9 января
+  2027 года. Для работы до этой даты подготовить продление или перенос БД заранее;
+  подробности в [отчёте лабораторной 7](lab7-delivery.md).
+
 ## Backend на Render
 
 - Language: `Docker`; Root Directory: `backend`.
@@ -59,12 +74,13 @@ GigaChat является провайдером по умолчанию для 
 Для тестового ключа проверьте `USER_API_KEYS` у backend. Ошибка сети обычно означает неверный
 `EXPO_PUBLIC_API_URL` или отсутствие адреса Static Site в `CORS_ORIGINS`.
 
-## Публичное приложение лабораторной 5 (20 декабря 2026 года)
+## История первой публикации (20 декабря 2026 года)
 
 - Web для пользователей: https://meal-planner-dna6-web.onrender.com/
 - API: https://meal-planner-dna6-api-staging.onrender.com/
-- Ветка обоих сервисов: `lab5-delivery-testing`; auto-deploy включён. В `main` ветка
-  пока не влита по решению команды.
+- На момент первой публикации ветка обоих сервисов была `lab5-delivery-testing`;
+  это историческая запись, текущие ветка и настройка автодеплоя указаны выше.
+  В `main` рабочая ветка пока не влита по решению команды.
 - PostgreSQL: `meal-planner-dna6-db-dec2026`, бесплатный план, срок до 9 января 2027 г.
 - API работает с `APP_ENV=production` и GigaChat. Ключ `GIGACHAT_CREDENTIALS`
   хранится только в Render. Технические имена API-сервиса и окружения Render всё ещё
