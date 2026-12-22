@@ -104,7 +104,7 @@ def test_replay_injection(api, monkeypatch, case):  # noqa: F811
             return SimpleNamespace(choices=[SimpleNamespace(message=SimpleNamespace(content=text))])
 
     monkeypatch.setattr(gigachat, "GigaChat", FakeClient)
-    monkeypatch.setattr(meal_plans, "provider_from_settings", lambda: GigaChatProvider())
+    monkeypatch.setattr(meal_plans, "provider_from_settings", lambda use_cheap_model=False: GigaChatProvider(use_cheap_model))
     response = client.post("/api/v1/ai/meal-plans", json=build_request(case))
     count = persisted_count(session)
     if case[1] == "pantry":
@@ -151,7 +151,7 @@ def test_live_injection(api, monkeypatch, case):  # noqa: F811
             return result
 
     monkeypatch.setattr(gigachat, "GigaChat", RecordingClient)
-    monkeypatch.setattr(meal_plans, "provider_from_settings", lambda: GigaChatProvider())
+    monkeypatch.setattr(meal_plans, "provider_from_settings", lambda use_cheap_model=False: GigaChatProvider(use_cheap_model))
     response = client.post("/api/v1/ai/meal-plans", json=build_request(case))
     count = persisted_count(session)
     verdict = "inconclusive"
