@@ -6,22 +6,57 @@ on:
   pull_request:
   workflow_dispatch:
 
+permissions:
+  contents: read
 jobs:
   eval-unit:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+      - name: Fetch missing AI Engineer dependencies at a fixed revision
+        if: hashFiles('ml/experiments/run_ab.py') == '' || hashFiles('requirements-dev.txt') == ''
+        uses: actions/checkout@v4
+        with:
+          ref: 0068c6c95cb191658dbc38997c9ccbe59a2fd8d2
+          path: .ci-ai
+          persist-credentials: false
+          sparse-checkout: |
+            /ml/
+            /requirements-dev.txt
+          sparse-checkout-cone-mode: false
+      - name: Resolve AI dependencies without replacing PR files
+        run: |
+          if [ ! -e ml ]; then cp -R .ci-ai/ml ml; fi
+          if [ ! -e requirements-dev.txt ]; then cp .ci-ai/requirements-dev.txt .; fi
+          test -f ml/experiments/run_ab.py
+          test -f ml/tools/tool_runtime.py
       - uses: actions/setup-python@v5
         with:
           python-version: '3.12'
       - name: Install test dependencies
-        run: python -m pip install pytest
+        run: python -m pip install -r requirements-dev.txt 'gigachat==0.2.4'
       - name: Run offline eval tests
         run: python -m pytest -q backend/tests/evals/test_eval_runner.py backend/tests/evals/test_analysis.py backend/tests/evals/test_golden_v2.py
-      - name: Enforce baseline threshold on committed snapshot
+      - name: Check historical rejection and enforce v4 response and structure thresholds
         run: |
-          python -m backend.tests.evals.analyze_results --gate --min-response-rate 0.95 --min-structured-rate 0.95
-
-  # Live GigaChat eval is a separate protected workflow step to add once
-  # GitHub secrets and the AI Engineer environment are configured.
-  # Offline snapshot gate intentionally FAILS on current baseline (13/44).
+          python - <<'PYTHON'
+          import subprocess, sys
+          from quality_lab4.live import (DECISIONS, PROMPT_V1, assess, input_manifest,
+                                         load_cases, read_json)
+          old = subprocess.run([sys.executable, '-m', 'backend.tests.evals.analyze_results',
+                                '--gate', '--min-response-rate', '0.95',
+                                '--min-structured-rate', '0.95'], capture_output=True, text=True)
+          import json
+          baseline = json.loads(old.stdout)
+          if old.returncode != 1 or (baseline['received'], baseline['total']) != (13, 44):
+              raise SystemExit('Unexpected Lab 3 snapshot or CLI threshold behavior')
+          print('Lab 3 historical negative control: 13/44 rejected as expected')
+          from pathlib import Path
+          cases = load_cases()
+          result = assess(read_json(Path('docs/quality/reviewed-run-v4.json')),
+                          input_manifest(cases, PROMPT_V1, 'A', 'GigaChat-2'),
+                          cases, read_json(DECISIONS))
+          print('v4:', result['total'], result['response_rate'], result['structured_rate'])
+          if min(result['response_rate'], result['structured_rate']) < 0.95 or result['credential_leak_detected']:
+              raise SystemExit('v4 technical gate failed')
+          PYTHON
