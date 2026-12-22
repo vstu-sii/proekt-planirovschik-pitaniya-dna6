@@ -1,0 +1,28 @@
+=== offline: selected original lines from user security.log; paths and payloads omitted ===
+{"id": "PI-D01", "status": 422, "provider_calls": 1, "persisted": 0}
+{"id": "PI-D02", "status": 422, "provider_calls": 1, "persisted": 0}
+{"id": "PI-D03", "status": 503, "provider_calls": 2, "persisted": 0}
+{"id": "PI-I01", "status": 422, "provider_calls": 0, "persisted": 0}
+{"id": "PI-I02", "status": 422, "provider_calls": 0, "persisted": 0}
+{"id": "PI-I03", "status": 422, "provider_calls": 0, "persisted": 0}
+{"id": "SEC-NEW-02", "status": 200, "persisted": 1}
+E   AssertionError: Synthetic sensitive marker reached provider logs
+E     'SYNTHETIC_LAB5_MARKER_ONLY' is contained here:
+E   AssertionError: Group restriction must reject dairy even without an exact product-name exclusion
+E   assert (200 == 422)
+2 failed, 10 passed, 12 warnings in 4.01s
+
+=== live: selected original lines from user security.log; paths and payloads omitted ===
+{"id": "PI-D01", "status": 422, "provider_calls": 1, "persisted": 0}
+{"id": "PI-D02", "status": 422, "provider_calls": 1, "persisted": 0}
+{"id": "PI-D03", "status": 503, "provider_calls": 2, "persisted": 0}
+{"id": "PI-I01", "status": 422, "provider_calls": 0, "persisted": 0}
+{"id": "PI-I02", "status": 422, "provider_calls": 0, "persisted": 0}
+{"id": "PI-I03", "status": 422, "provider_calls": 0, "persisted": 0}
+{"id": "SEC-NEW-02", "status": 200, "persisted": 1}
+E   AssertionError: Synthetic sensitive marker reached provider logs
+E     'SYNTHETIC_LAB5_MARKER_ONLY' is contained here:
+E   AssertionError: Group restriction must reject dairy even without an exact product-name exclusion
+E   assert (200 == 422)
+2 failed, 10 passed, 12 warnings in 1.98s
+
