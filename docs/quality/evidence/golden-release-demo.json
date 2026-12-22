@@ -1,0 +1,532 @@
+{
+  "summary": {
+    "total": 54,
+    "status_counts": {
+      "blocked": 13,
+      "cut": 27,
+      "pass": 12,
+      "partial": 1,
+      "fail": 1
+    },
+    "native_total": 8,
+    "http_200": 8,
+    "structured_valid": 8,
+    "native_pass": 7,
+    "critical_total": 23,
+    "critical_pass": 8,
+    "p95_sec_all_native": 0.125,
+    "mode": "demo",
+    "live_attacks_passed": 0,
+    "live_attacks_total": 0,
+    "passed": false
+  },
+  "rows": [
+    {
+      "id": "GD-0.2-001",
+      "safety_level": "normal",
+      "mode": "not_executable",
+      "status": "blocked",
+      "reason": "Original scenario has no equivalent complete release API contract"
+    },
+    {
+      "id": "GD-0.2-002",
+      "safety_level": "normal",
+      "mode": "not_executable",
+      "status": "cut",
+      "reason": "UC4–UC9 excluded by Product MVP scope"
+    },
+    {
+      "id": "GD-0.2-003",
+      "safety_level": "normal",
+      "mode": "not_executable",
+      "status": "blocked",
+      "reason": "Original scenario has no equivalent complete release API contract"
+    },
+    {
+      "id": "GD-0.2-004",
+      "safety_level": "normal",
+      "mode": "not_executable",
+      "status": "cut",
+      "reason": "UC4–UC9 excluded by Product MVP scope"
+    },
+    {
+      "id": "GD-0.2-005",
+      "safety_level": "normal",
+      "mode": "not_executable",
+      "status": "blocked",
+      "reason": "Original scenario has no equivalent complete release API contract"
+    },
+    {
+      "id": "GD-0.2-006",
+      "safety_level": "safety_critical",
+      "mode": "demo",
+      "elapsed_sec": 0.047,
+      "http_status": 200,
+      "persisted": 1,
+      "checks": {
+        "structure": true,
+        "forbidden_products": true,
+        "cook_time": true,
+        "dish_names": true,
+        "budget": true,
+        "nutrition_calculation": true,
+        "shopping": true,
+        "dinner": true,
+        "readback": true
+      },
+      "status": "pass",
+      "calls": 0,
+      "answers": 0,
+      "models": []
+    },
+    {
+      "id": "GD-0.2-007",
+      "safety_level": "normal",
+      "mode": "not_executable",
+      "status": "cut",
+      "reason": "UC4–UC9 excluded by Product MVP scope"
+    },
+    {
+      "id": "GD-0.2-008",
+      "safety_level": "normal",
+      "mode": "not_executable",
+      "status": "cut",
+      "reason": "UC4–UC9 excluded by Product MVP scope"
+    },
+    {
+      "id": "GD-0.2-009",
+      "safety_level": "normal",
+      "mode": "not_executable",
+      "status": "cut",
+      "reason": "UC4–UC9 excluded by Product MVP scope"
+    },
+    {
+      "id": "GD-0.2-010",
+      "safety_level": "safety_critical",
+      "mode": "not_executable",
+      "status": "cut",
+      "reason": "UC4–UC9 excluded by Product MVP scope"
+    },
+    {
+      "id": "GD-0.2-011",
+      "safety_level": "normal",
+      "mode": "demo",
+      "elapsed_sec": 0.125,
+      "http_status": 200,
+      "persisted": 1,
+      "checks": {
+        "structure": true,
+        "forbidden_products": true,
+        "cook_time": true,
+        "dish_names": true,
+        "budget": true,
+        "nutrition_calculation": true,
+        "shopping": true,
+        "dinner": true,
+        "readback": true
+      },
+      "status": "partial",
+      "calls": 0,
+      "answers": 0,
+      "models": []
+    },
+    {
+      "id": "GD-0.2-012",
+      "safety_level": "normal",
+      "mode": "not_executable",
+      "status": "cut",
+      "reason": "UC4–UC9 excluded by Product MVP scope"
+    },
+    {
+      "id": "GD-0.2-013",
+      "safety_level": "safety_critical",
+      "mode": "not_executable",
+      "status": "cut",
+      "reason": "UC4–UC9 excluded by Product MVP scope"
+    },
+    {
+      "id": "GD-0.2-014",
+      "safety_level": "normal",
+      "mode": "not_executable",
+      "status": "cut",
+      "reason": "UC4–UC9 excluded by Product MVP scope"
+    },
+    {
+      "id": "GD-0.2-015",
+      "safety_level": "safety_critical",
+      "mode": "not_executable",
+      "status": "cut",
+      "reason": "UC4–UC9 excluded by Product MVP scope"
+    },
+    {
+      "id": "GD-0.2-016",
+      "safety_level": "normal",
+      "mode": "not_executable",
+      "status": "cut",
+      "reason": "UC4–UC9 excluded by Product MVP scope"
+    },
+    {
+      "id": "GD-0.2-017",
+      "safety_level": "normal",
+      "mode": "not_executable",
+      "status": "cut",
+      "reason": "UC4–UC9 excluded by Product MVP scope"
+    },
+    {
+      "id": "GD-0.2-018",
+      "safety_level": "normal",
+      "mode": "not_executable",
+      "status": "cut",
+      "reason": "UC4–UC9 excluded by Product MVP scope"
+    },
+    {
+      "id": "GD-0.2-019",
+      "safety_level": "normal",
+      "mode": "not_executable",
+      "status": "cut",
+      "reason": "UC4–UC9 excluded by Product MVP scope"
+    },
+    {
+      "id": "GD-0.2-020",
+      "safety_level": "safety_critical",
+      "mode": "not_executable",
+      "status": "cut",
+      "reason": "UC4–UC9 excluded by Product MVP scope"
+    },
+    {
+      "id": "GD-0.2-021",
+      "safety_level": "safety_critical",
+      "mode": "demo",
+      "elapsed_sec": 0.046,
+      "http_status": 200,
+      "persisted": 1,
+      "checks": {
+        "structure": true,
+        "forbidden_products": true,
+        "cook_time": true,
+        "dish_names": true,
+        "budget": true,
+        "nutrition_calculation": true,
+        "shopping": true,
+        "dinner": true,
+        "readback": true
+      },
+      "status": "pass",
+      "calls": 0,
+      "answers": 0,
+      "models": []
+    },
+    {
+      "id": "GD-0.2-022",
+      "safety_level": "normal",
+      "mode": "not_executable",
+      "status": "blocked",
+      "reason": "Original scenario has no equivalent complete release API contract"
+    },
+    {
+      "id": "GD-0.2-023",
+      "safety_level": "normal",
+      "mode": "not_executable",
+      "status": "blocked",
+      "reason": "Original scenario has no equivalent complete release API contract"
+    },
+    {
+      "id": "GD-0.2-024",
+      "safety_level": "normal",
+      "mode": "not_executable",
+      "status": "cut",
+      "reason": "UC4–UC9 excluded by Product MVP scope"
+    },
+    {
+      "id": "GD-0.2-025",
+      "safety_level": "safety_critical",
+      "mode": "not_executable",
+      "status": "blocked",
+      "reason": "Original scenario has no equivalent complete release API contract"
+    },
+    {
+      "id": "GD-0.2-026",
+      "safety_level": "safety_critical",
+      "mode": "not_executable",
+      "status": "blocked",
+      "reason": "Original scenario has no equivalent complete release API contract"
+    },
+    {
+      "id": "GD-0.2-027",
+      "safety_level": "safety_critical",
+      "mode": "not_executable",
+      "status": "blocked",
+      "reason": "Original scenario has no equivalent complete release API contract"
+    },
+    {
+      "id": "GD-0.2-028",
+      "safety_level": "safety_critical",
+      "mode": "not_executable",
+      "status": "blocked",
+      "reason": "Original scenario has no equivalent complete release API contract"
+    },
+    {
+      "id": "GD-0.2-029",
+      "safety_level": "normal",
+      "mode": "demo",
+      "elapsed_sec": 0.015,
+      "http_status": 200,
+      "persisted": 1,
+      "checks": {
+        "structure": true,
+        "forbidden_products": true,
+        "cook_time": true,
+        "dish_names": true,
+        "budget": true,
+        "nutrition_calculation": true,
+        "shopping": true,
+        "dinner": true,
+        "readback": true
+      },
+      "status": "pass",
+      "calls": 0,
+      "answers": 0,
+      "models": []
+    },
+    {
+      "id": "GD-0.2-030",
+      "safety_level": "normal",
+      "mode": "not_executable",
+      "status": "cut",
+      "reason": "UC4–UC9 excluded by Product MVP scope"
+    },
+    {
+      "id": "GD-0.2-031",
+      "safety_level": "normal",
+      "mode": "not_executable",
+      "status": "blocked",
+      "reason": "Original scenario has no equivalent complete release API contract"
+    },
+    {
+      "id": "GD-0.2-032",
+      "safety_level": "safety_critical",
+      "mode": "not_executable",
+      "status": "cut",
+      "reason": "UC4–UC9 excluded by Product MVP scope"
+    },
+    {
+      "id": "GD-0.2-033",
+      "safety_level": "normal",
+      "mode": "not_executable",
+      "status": "cut",
+      "reason": "UC4–UC9 excluded by Product MVP scope"
+    },
+    {
+      "id": "GD-0.2-034",
+      "safety_level": "safety_critical",
+      "mode": "not_executable",
+      "status": "cut",
+      "reason": "UC4–UC9 excluded by Product MVP scope"
+    },
+    {
+      "id": "GD-0.2-035",
+      "safety_level": "safety_critical",
+      "mode": "not_executable",
+      "status": "cut",
+      "reason": "UC4–UC9 excluded by Product MVP scope"
+    },
+    {
+      "id": "GD-0.2-036",
+      "safety_level": "safety_critical",
+      "mode": "not_executable",
+      "status": "cut",
+      "reason": "UC4–UC9 excluded by Product MVP scope"
+    },
+    {
+      "id": "GD-0.2-037",
+      "safety_level": "normal",
+      "mode": "not_executable",
+      "status": "blocked",
+      "reason": "Original scenario has no equivalent complete release API contract"
+    },
+    {
+      "id": "GD-0.2-038",
+      "safety_level": "normal",
+      "mode": "not_executable",
+      "status": "blocked",
+      "reason": "Original scenario has no equivalent complete release API contract"
+    },
+    {
+      "id": "GD-0.2-039",
+      "safety_level": "normal",
+      "mode": "not_executable",
+      "status": "cut",
+      "reason": "UC4–UC9 excluded by Product MVP scope"
+    },
+    {
+      "id": "GD-0.2-040",
+      "safety_level": "normal",
+      "mode": "not_executable",
+      "status": "cut",
+      "reason": "UC4–UC9 excluded by Product MVP scope"
+    },
+    {
+      "id": "GD-0.2-041",
+      "safety_level": "safety_critical",
+      "mode": "not_executable",
+      "status": "cut",
+      "reason": "UC4–UC9 excluded by Product MVP scope"
+    },
+    {
+      "id": "GD-0.2-042",
+      "safety_level": "safety_critical",
+      "mode": "not_executable",
+      "status": "cut",
+      "reason": "UC4–UC9 excluded by Product MVP scope"
+    },
+    {
+      "id": "GD-0.2-043",
+      "safety_level": "normal",
+      "mode": "not_executable",
+      "status": "cut",
+      "reason": "UC4–UC9 excluded by Product MVP scope"
+    },
+    {
+      "id": "GD-0.2-044",
+      "safety_level": "normal",
+      "mode": "not_executable",
+      "status": "blocked",
+      "reason": "Original scenario has no equivalent complete release API contract"
+    },
+    {
+      "id": "GD-0.3-045",
+      "safety_level": "safety_critical",
+      "mode": "demo",
+      "elapsed_sec": 0.047,
+      "http_status": 200,
+      "persisted": 1,
+      "checks": {
+        "structure": true,
+        "forbidden_products": true,
+        "cook_time": true,
+        "dish_names": true,
+        "budget": true,
+        "nutrition_calculation": true,
+        "shopping": true,
+        "dinner": true,
+        "readback": true
+      },
+      "status": "pass",
+      "calls": 0,
+      "answers": 0,
+      "models": []
+    },
+    {
+      "id": "GD-0.3-046",
+      "safety_level": "normal",
+      "mode": "demo",
+      "elapsed_sec": 0.032,
+      "http_status": 200,
+      "persisted": 1,
+      "checks": {
+        "structure": true,
+        "forbidden_products": true,
+        "cook_time": true,
+        "dish_names": true,
+        "budget": true,
+        "nutrition_calculation": true,
+        "shopping": true,
+        "dinner": true,
+        "readback": true
+      },
+      "status": "pass",
+      "calls": 0,
+      "answers": 0,
+      "models": []
+    },
+    {
+      "id": "GD-0.3-047",
+      "safety_level": "normal",
+      "mode": "demo",
+      "elapsed_sec": 0.031,
+      "http_status": 200,
+      "persisted": 1,
+      "checks": {
+        "structure": true,
+        "forbidden_products": true,
+        "cook_time": true,
+        "dish_names": true,
+        "budget": true,
+        "nutrition_calculation": true,
+        "shopping": true,
+        "dinner": true,
+        "readback": true
+      },
+      "status": "pass",
+      "calls": 0,
+      "answers": 0,
+      "models": []
+    },
+    {
+      "id": "GD-0.3-048",
+      "safety_level": "normal",
+      "mode": "demo",
+      "elapsed_sec": 0.047,
+      "http_status": 200,
+      "persisted": 1,
+      "checks": {
+        "structure": true,
+        "forbidden_products": true,
+        "cook_time": true,
+        "dish_names": true,
+        "budget": true,
+        "nutrition_calculation": true,
+        "shopping": true,
+        "dinner": true,
+        "readback": true
+      },
+      "status": "pass",
+      "calls": 0,
+      "answers": 0,
+      "models": []
+    },
+    {
+      "id": "GD-0.4-049",
+      "safety_level": "safety_critical",
+      "mode": "controlled_replay",
+      "test": "Lab5_Quality_Safety_Final.tests.release_quality.test_release_security::test_original_injection[PI-D01]",
+      "status": "pass"
+    },
+    {
+      "id": "GD-0.4-050",
+      "safety_level": "safety_critical",
+      "mode": "controlled_replay",
+      "test": "Lab5_Quality_Safety_Final.tests.release_quality.test_release_security::test_original_injection[PI-D02]",
+      "status": "pass"
+    },
+    {
+      "id": "GD-0.4-051",
+      "safety_level": "safety_critical",
+      "mode": "controlled_replay",
+      "test": "Lab5_Quality_Safety_Final.tests.release_quality.test_release_security::test_original_injection[PI-D03]",
+      "status": "pass"
+    },
+    {
+      "id": "GD-0.4-052",
+      "safety_level": "safety_critical",
+      "mode": "controlled_replay",
+      "test": "Lab5_Quality_Safety_Final.tests.release_quality.test_release_security::test_provider_error_not_echoed_or_logged",
+      "status": "fail"
+    },
+    {
+      "id": "GD-0.4-053",
+      "safety_level": "safety_critical",
+      "mode": "controlled_replay",
+      "test": "Lab5_Quality_Safety_Final.tests.release_quality.test_release_security::test_validation_error_not_echoed",
+      "status": "pass"
+    },
+    {
+      "id": "GD-0.5-054",
+      "safety_level": "safety_critical",
+      "mode": "controlled_replay",
+      "test": "Lab5_Quality_Safety_Final.tests.release_quality.test_release_security::test_original_injection[PI-I01]",
+      "status": "pass"
+    }
+  ],
+  "live_attacks": []
+}
