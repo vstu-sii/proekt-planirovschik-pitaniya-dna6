@@ -3,6 +3,9 @@
 Проверка 22 декабря 2026 года, Волгоград. Чужой репозиторий:
 <https://github.com/vstu-sii/sova-so-skakalkoy-zmct>, `main` на `0d2b76f`.
 Форк с исправлением README: <https://github.com/vstu-sii/sova-so-skakalkoy-zmct/pull/29>.
+GitHub запланировал CI и Quality Gates для PR, но пометил их `Action required`:
+workflow ожидают разрешения владельца чужого репозитория на запуск из форка.
+Это не результат тестов и не доступное автору форка действие.
 
 ## Развёртывание по чужому README
 
