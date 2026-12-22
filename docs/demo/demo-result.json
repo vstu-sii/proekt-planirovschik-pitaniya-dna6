@@ -1,11 +1,26 @@
 {
+  "selected_tag": "v0.6.1-demo-delivery",
+  "verified_refs": {
+    "v0.6.1-demo-delivery": "4f087c6ce9eef6665ab20b844cf168c0cdd1391f",
+    "v1.0.0-course-final": "4f087c6ce9eef6665ab20b844cf168c0cdd1391f"
+  },
+  "clean_after": true,
+  "qa_inputs_pinned_to": "d6a2a7a644953f95187913f1913ce42b73d0c1af",
+  "dataset_sha256_lf": "4d1ab7e70ff38f68d10f672cf6d310f8f4dbf206572fbab479dca7051fb26cb6",
+  "scripts_sha256_lf": {
+    "run_demo.py": "91b3bbe379d4364a22aca5585caa48ea619922118d090dc6bfe4934762e0c248",
+    "test_demo_day.py": "d2a3f1365671374a9debaf00e75b1e3f6160890e24250d1d0d10214334cf2a88",
+    "run_release.py": "3da98cd9b96193256a6848f7bc5bdf7f9555619b8c99a8d1b7c1b8e20f6c5dc8",
+    "release_eval.py": "379fbc0a76eaa04dd9dc44fb2d24dd1eff943a3317ec6117e1dc4cc108632882",
+    "test_release_security.py": "3e4af2efb18356ac184ea604733a3c6e12dacbfc32927d166e1284a47c2f0047"
+  },
   "release": {
     "tag": "v0.6.1-demo-delivery",
     "commit": "4f087c6ce9eef6665ab20b844cf168c0cdd1391f",
     "source": "git tag worktree",
     "dataset_sha256": "4d1ab7e70ff38f68d10f672cf6d310f8f4dbf206572fbab479dca7051fb26cb6",
     "backend_lock_sha256": "40f88603c66be629fa769a4d3ba2382d910871e60547f379df06e6ce9691de26",
-    "checked_at": "2026-12-22T08:58:28.160069+00:00",
+    "checked_at": "2026-12-22T12:52:01.092032+00:00",
     "python": "3.12.16",
     "mode": "demo",
     "primary_model": null,
@@ -26,8 +41,8 @@
         "skip": 0
       },
       "failed": [
-        "source67.5-q.tests.release_quality.test_release_security::test_provider_error_not_echoed_or_logged",
-        "source67.5-q.tests.release_quality.test_release_security::test_demo_group_restriction_enforced"
+        "v2.validation.qa.tests.release_quality.test_release_security::test_provider_error_not_echoed_or_logged",
+        "v2.validation.qa.tests.release_quality.test_release_security::test_demo_group_restriction_enforced"
       ]
     },
     "golden": {
@@ -47,7 +62,7 @@
         "native_pass": 7,
         "critical_total": 23,
         "critical_pass": 8,
-        "p95_sec_all_native": 0.0897,
+        "p95_sec_all_native": 0.1194,
         "mode": "demo",
         "live_attacks_passed": 0,
         "live_attacks_total": 0,
@@ -62,6 +77,7 @@
       "cost": 1233.0,
       "used_g": 1260.0,
       "buy_g": 960.0,
+      "owner": 200,
       "other": 404,
       "after_logout": 401,
       "persisted": 1
@@ -104,15 +120,16 @@
     }
   ],
   "demo_tests": {
-    "source67.5-q.tests.evals.test_demo_day::test_anna_week": "pass",
-    "source67.5-q.tests.evals.test_demo_day::test_anna_replay[PI-D01]": "pass",
-    "source67.5-q.tests.evals.test_demo_day::test_anna_replay[PI-D02]": "pass",
-    "source67.5-q.tests.evals.test_demo_day::test_anna_replay[PI-D03]": "pass",
-    "source67.5-q.tests.evals.test_demo_day::test_anna_replay[PI-I01]": "pass",
-    "source67.5-q.tests.evals.test_demo_day::test_anna_replay[PI-I02]": "pass",
-    "source67.5-q.tests.evals.test_demo_day::test_anna_replay[PI-I03]": "pass"
+    "v2.main_check.base.tests.evals.test_demo_day::test_anna_week": "pass",
+    "v2.main_check.base.tests.evals.test_demo_day::test_anna_replay[PI-D01]": "pass",
+    "v2.main_check.base.tests.evals.test_demo_day::test_anna_replay[PI-D02]": "pass",
+    "v2.main_check.base.tests.evals.test_demo_day::test_anna_replay[PI-D03]": "pass",
+    "v2.main_check.base.tests.evals.test_demo_day::test_anna_replay[PI-I01]": "pass",
+    "v2.main_check.base.tests.evals.test_demo_day::test_anna_replay[PI-I02]": "pass",
+    "v2.main_check.base.tests.evals.test_demo_day::test_anna_replay[PI-I03]": "pass"
   },
   "demo_exit": 0,
+  "demo_passed": true,
   "release_exit": 1,
   "passed": false
 }

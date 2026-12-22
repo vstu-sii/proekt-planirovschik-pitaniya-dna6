@@ -35,12 +35,16 @@ def test_anna_week(api):
     cost = plan["totals"]["cost"]
     assert 0 < cost <= 6000 and plan["totals"]["currency"] == "RUB"
     path = "/api/v1/meal-plans/" + plan["request_id"]
-    assert persisted(db) == 1 and client.get(path, headers=auth).json() == plan
-    assert client.get(path, headers=register(client, "other")).status_code == 404
+    same = client.get(path, headers=auth)
+    assert persisted(db) == 1 and same.status_code == 200 and same.json() == plan
+    other = client.get(path, headers=register(client, "other")).status_code
+    assert other == 404
     assert client.post("/api/v1/auth/logout", headers=auth).status_code == 204
-    assert client.get(path, headers=auth).status_code == 401
+    logged_out = client.get(path, headers=auth).status_code
+    assert logged_out == 401
     print("DEMO", json.dumps(dict(id="Anna", cost=cost, used_g=used, buy_g=buy,
-                                  other=404, after_logout=401, persisted=1)))
+                                  owner=same.status_code, other=other,
+                                  after_logout=logged_out, persisted=persisted(db))))
 
 
 @pytest.mark.parametrize("case", CASES, ids=[c[0] for c in CASES])
